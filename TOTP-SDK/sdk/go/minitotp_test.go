@@ -1,5 +1,5 @@
-// wxtotp_test.go —— RFC6238 官方测试向量
-package wxtotp
+// minitotp_test.go —— RFC6238 官方测试向量
+package minitotp
 
 import "testing"
 

@@ -1,4 +1,4 @@
-// sdk/nodejs/wxtotp.js —— TOTP 后端 SDK（RFC6238）
+// sdk/nodejs/minitotp.js —— TOTP 后端 SDK（RFC6238）
 const crypto = require("crypto");
 const base32 = require("./base32");
 

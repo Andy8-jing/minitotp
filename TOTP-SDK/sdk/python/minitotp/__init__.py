@@ -5,7 +5,7 @@ Pure standard-library implementation. Provides secret generation, otpauth
 URI building, optional QR SVG, TOTP calculation and verification.
 """
 
-from .wxtotp import (
+from .core import (
     generate_secret,
     build_otpauth_uri,
     generate_qr_svg,

@@ -1,8 +1,8 @@
 {
-  "name": "wxtotp-sdk",
+  "name": "minitotp",
   "version": "0.1.0",
   "description": "TOTP (RFC6238) 后端 SDK：生成密钥、otpauth URI、二维码、校验验证码",
-  "main": "wxtotp.js",
+  "main": "minitotp.js",
   "scripts": {
     "test": "node test.js"
   },

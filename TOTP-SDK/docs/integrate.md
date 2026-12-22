@@ -33,7 +33,7 @@ ALTER TABLE users
 
 **Node.js**
 ```js
-const totp = require("wxtotp-sdk");
+const totp = require("minitotp");
 
 // 1. 生成密钥
 const secret = totp.generateSecret(160);
@@ -50,7 +50,7 @@ await db.users.update({ totp_secret: encrypt(secret) });
 
 **Python**
 ```python
-from wxtotp import generate_secret, build_otpauth_uri
+from minitotp import generate_secret, build_otpauth_uri
 
 secret = generate_secret(160)
 uri = build_otpauth_uri("MySite", "user@example.com", secret)
@@ -58,8 +58,10 @@ uri = build_otpauth_uri("MySite", "user@example.com", secret)
 
 **Go**
 ```go
-secret, _ := GenerateSecret(160)
-uri := BuildOtpauthUri("MySite", "user@example.com", secret)
+import minitotp "github.com/Andy8-jing/minitotp/TOTP-SDK/sdk/go"
+
+secret, _ := minitotp.GenerateSecret(160)
+uri := minitotp.BuildOtpauthUri("MySite", "user@example.com", secret, 30, 6)
 ```
 
 ### 3.3 绑定校验（用户首次回填验证码，确认绑定）

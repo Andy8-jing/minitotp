@@ -1,6 +1,6 @@
 // sdk/nodejs/test.js —— RFC6238 官方测试向量
 const assert = require("assert");
-const totp = require("./wxtotp");
+const totp = require("./minitotp");
 const base32 = require("./base32");
 
 // RFC6238 附录 B 测试向量

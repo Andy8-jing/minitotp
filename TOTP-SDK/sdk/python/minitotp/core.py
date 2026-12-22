@@ -1,4 +1,4 @@
-# sdk/python/wxtotp.py —— TOTP 后端 SDK（RFC6238），仅用标准库
+# sdk/python/minitotp/core.py —— TOTP 后端 SDK（RFC6238），仅用标准库
 import os
 import hmac
 import hashlib

@@ -28,17 +28,19 @@ TOTP-SDK/
 ├── README.md
 ├── sdk/
 │   ├── nodejs/
-│   │   ├── wxtotp.js       # 主逻辑
+│   │   ├── minitotp.js     # 主逻辑
 │   │   ├── base32.js
 │   │   ├── package.json
 │   │   └── test.js         # RFC6238 测试向量
 │   ├── python/
-│   │   ├── wxtotp.py
-│   │   ├── base32.py       # 纯 Python base32（无三方依赖）
-│   │   └── test.py
+│   │   └── minitotp/       # pip 包：minitotp
+│   │       ├── __init__.py # 对外导出
+│   │       ├── core.py     # 主逻辑
+│   │       └── base32.py   # 纯 Python base32（无三方依赖）
+│   ├── test.py             # RFC6238 测试向量
 │   └── go/
-│       ├── wxtotp.go
-│       ├── wxtotp_test.go
+│       ├── minitotp.go
+│       ├── minitotp_test.go
 │       └── go.mod
 └── demo-site/
     ├── server.js           # Node.js 演示后端
@@ -68,7 +70,7 @@ node test.js           # 跑测试向量
 ```
 > 依赖需安装在 `sdk/nodejs`（SDK 文件所在目录），不要在 `demo-site` 下单独装，否则 `require` 找不到。
 ```js
-const totp = require("./sdk/nodejs/wxtotp");
+const totp = require("./sdk/nodejs/minitotp");
 const secret = totp.generateSecret();
 const uri = totp.buildOtpauthUri("MySite", "user@test.com", secret);
 const svg = totp.generateQrSvg(uri);
@@ -146,9 +148,11 @@ cd sdk/go
 go test ./...
 ```
 ```go
-secret, _ := GenerateSecret(160)
-uri := BuildOtpauthUri("MySite", "user@test.com", secret)
-ok, _ := VerifyCode("123456", secret, 1, 30, 6, 0)
+import minitotp "github.com/Andy8-jing/minitotp/TOTP-SDK/sdk/go"
+
+secret, _ := minitotp.GenerateSecret(160)
+uri := minitotp.BuildOtpauthUri("MySite", "user@test.com", secret, 30, 6)
+ok, _ := minitotp.VerifyCode("123456", secret, 1, 30, 6, 0)
 ```
 
 ## 校验窗口说明

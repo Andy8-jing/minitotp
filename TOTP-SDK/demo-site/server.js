@@ -1,7 +1,7 @@
-// demo-site/server.js —— WxTOTP 演示后端（Node.js + express）
+// demo-site/server.js —— minitotp 演示后端（Node.js + express）
 // 仅作接入演示，不可直接用于生产。
 const express = require("express");
-const totp = require("../sdk/nodejs/wxtotp");
+const totp = require("../sdk/nodejs/minitotp");
 
 const app = express();
 app.use(express.json());
@@ -14,7 +14,7 @@ let userSecret = null;
 app.get("/api/bind-start", (req, res) => {
   const secret = totp.generateSecret(160);
   userSecret = secret; // 演示用；生产环境请落库
-  const uri = totp.buildOtpauthUri("WxTOTP-Demo", "demo@test.local", secret);
+  const uri = totp.buildOtpauthUri("minitotp-Demo", "demo@test.local", secret);
   const svg = totp.generateQrSvg(uri);
   res.json({ secret, uri, svg });
 });
@@ -31,5 +31,5 @@ app.post("/api/verify", (req, res) => {
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-  console.log(`WxTOTP demo running: http://127.0.0.1:${PORT}`);
+  console.log(`minitotp demo running: http://127.0.0.1:${PORT}`);
 });

@@ -1,5 +1,5 @@
-// Package wxtotp 提供 TOTP (RFC6238) 后端 SDK：生成密钥、otpauth URI、校验验证码。
-package wxtotp
+// Package minitotp 提供 TOTP (RFC6238) 后端 SDK：生成密钥、otpauth URI、校验验证码。
+package minitotp
 
 import (
 	"crypto/hmac"
