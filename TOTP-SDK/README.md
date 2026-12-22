@@ -66,6 +66,9 @@ TOTP-SDK/
 ```bash
 npm install minitotp                # 从 npm 安装
 npm install minitotp qrcode-svg     # 需要 generateQrSvg 时再装 qrcode-svg（可选）
+
+# 备选：不经过 npm registry（国内直连 registry.npmjs.org 可能握手超时）
+npm install https://github.com/Andy8-jing/minitotp/releases/download/v0.2.1/minitotp-0.2.1.tgz
 ```
 > 本地开发模式：`cd sdk/nodejs && npm install && node test.js`（跑 RFC6238 测试向量）。
 > 本地开发时依赖需装在 `sdk/nodejs`（SDK 文件所在目录），不要在 `demo-site` 下单独装，否则 `require` 找不到。
@@ -82,6 +85,9 @@ const ok = totp.verifyCode("123456", secret);
 pip install minitotp        # 从 PyPI 安装（当前版本 0.2.1）
 pip install "minitotp[qr]"  # 需要 generate_qr_svg 时带上二维码依赖
 # 本地开发模式：cd sdk/python && pip install -e .
+
+# 备选：直接装 Release 附件（不经过 PyPI）
+pip install https://github.com/Andy8-jing/minitotp/releases/download/v0.2.1/minitotp-0.2.1-py3-none-any.whl
 ```
 ```python
 from minitotp import generate_secret, build_otpauth_uri, verify_code

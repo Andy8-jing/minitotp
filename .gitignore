@@ -20,3 +20,6 @@ build/
 
 # 私有运营产品：WxTOTP 微信小程序（源码与文档不进入开源仓库）
 WxTOTP/
+
+# 发布附件（npm pack / wheel 产物，不提交）
+release/
