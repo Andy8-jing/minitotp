@@ -9,6 +9,10 @@ const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 function encode(buf) {
   let bits = "";
   for (const b of buf) bits += b.toString(2).padStart(8, "0");
+  // RFC 4648 §6：末组不足 5 bit 时右侧补 0 至整组（输出不带 "=" 填充，与 otpauth
+  // 生态一致）。缺此步会丢掉末字符：如 "abc"(24bit) 应得 "MFRGG"，漏补位只得 "MFRG"，
+  // 解回来 2 字节，密钥少一组 → 验证器与服务端算出的码永久不一致。
+  while (bits.length % 5 !== 0) bits += "0";
   let out = "";
   for (let i = 0; i + 5 <= bits.length; i += 5) {
     out += alphabet[parseInt(bits.slice(i, i + 5), 2)];

@@ -19,9 +19,17 @@ def b32decode(s):
 
 
 def b32encode(buf):
-    """Base32 编码（无填充），返回 str。"""
+    """Base32 编码（无填充），返回 str。
+
+    RFC 4648 §6：末组不足 5 bit 时右侧补 0 至整组；输出不带 "=" 填充（与 otpauth
+    生态一致）。早期版本用 range(0, len(bits)-4, 5)，非 5 的倍数的 bit 串会丢末字符，
+    例如 b"abc"（24bit）应得 "MFRGG"，漏补位只得 "MFRG"，解码后只剩 b"ab"——密钥少
+    一组，验证器与服务端算出的码永久不一致且无从察觉。
+    """
     bits = "".join(format(b, "08b") for b in buf)
+    if len(bits) % 5:
+        bits += "0" * (5 - len(bits) % 5)
     out = []
-    for i in range(0, len(bits) - 4, 5):
+    for i in range(0, len(bits), 5):
         out.append(_ALPHABET[int(bits[i:i + 5], 2)])
     return "".join(out)

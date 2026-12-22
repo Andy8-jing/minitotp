@@ -30,4 +30,24 @@ assert.strictEqual(totp.verifyCode("000000", SECRET_B32, 1, 30, 6, 100), false);
 const raw = Buffer.from("12345678901234567890");
 assert.ok(Buffer.compare(base32.decode(base32.encode(raw)), raw) === 0);
 
+// base32 长度回归：编码端末组补位（RFC4648 §6），长度 1..33 必须全部往返一致。
+// 曾经的 bug：24bit(3 字节) → "MFRG"（应 "MFRGG"），解码只剩 2 字节。
+assert.strictEqual(base32.encode(Buffer.from("abc")), "MFRGG");
+for (let n = 1; n <= 33; n++) {
+  const buf = Buffer.alloc(n);
+  for (let i = 0; i < n; i++) buf[i] = (i * 37 + 11) & 0xff;
+  const enc = base32.encode(buf);
+  assert.strictEqual(Buffer.compare(base32.decode(enc), buf), 0, `base32 n=${n} 往返失败 enc=${enc}`);
+  assert.strictEqual(enc.length, Math.ceil((n * 8) / 5), `base32 n=${n} 长度错误 ${enc}`);
+}
+console.log("PASS base32 长度 1..33 往返");
+
+// 密钥生成后必须能被自己的校验函数识别（bits 非 40 倍数时曾生成坏密钥）
+for (const bits of [128, 160, 256]) {
+  const s = totp.generateSecret(bits);
+  assert.strictEqual(base32.decode(s).length, Math.ceil(bits / 8), `generateSecret(${bits}) 长度错误`);
+  assert.ok(totp.verifyCode(totp.calcTOTP(s), s), `generateSecret(${bits}) 生成后无法自校验`);
+}
+console.log("PASS generateSecret 128/160/256 位可自校验");
+
 console.log("\n✅ 全部 RFC6238 测试通过");
