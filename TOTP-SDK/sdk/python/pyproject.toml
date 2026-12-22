@@ -7,6 +7,7 @@ build-backend = "setuptools.build_meta"
 name = "minitotp"
 version = "0.2.1"
 description = "Standard TOTP (RFC6238) two-factor authentication SDK, pure standard library"
+readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.7"
 license = { text = "MIT" }
 keywords = ["totp", "2fa", "otpauth", "rfc6238", "hotp", "security"]
