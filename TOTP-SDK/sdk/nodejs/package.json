@@ -1,14 +1,40 @@
 {
   "name": "minitotp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "TOTP (RFC6238) 后端 SDK：生成密钥、otpauth URI、二维码、校验验证码",
   "main": "minitotp.js",
+  "files": [
+    "minitotp.js",
+    "base32.js"
+  ],
   "scripts": {
     "test": "node test.js"
   },
-  "keywords": ["totp", "2fa", "otpauth", "rfc6238"],
+  "keywords": [
+    "totp",
+    "2fa",
+    "otpauth",
+    "rfc6238",
+    "hotp",
+    "security"
+  ],
+  "author": "Andy Jing",
   "license": "MIT",
-  "dependencies": {
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Andy8-jing/minitotp.git",
+    "directory": "TOTP-SDK/sdk/nodejs"
+  },
+  "homepage": "https://github.com/Andy8-jing/minitotp/tree/main/TOTP-SDK#readme",
+  "bugs": {
+    "url": "https://github.com/Andy8-jing/minitotp/issues"
+  },
+  "peerDependencies": {
     "qrcode-svg": "^1.1.0"
+  },
+  "peerDependenciesMeta": {
+    "qrcode-svg": {
+      "optional": true
+    }
   }
 }

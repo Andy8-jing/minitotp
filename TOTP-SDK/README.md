@@ -64,13 +64,13 @@ TOTP-SDK/
 
 ### Node.js
 ```bash
-cd sdk/nodejs
-npm install            # 安装 qrcode-svg（可选，仅二维码需要）
-node test.js           # 跑测试向量
+npm install minitotp                # 从 npm 安装
+npm install minitotp qrcode-svg     # 需要 generateQrSvg 时再装 qrcode-svg（可选）
 ```
-> 依赖需安装在 `sdk/nodejs`（SDK 文件所在目录），不要在 `demo-site` 下单独装，否则 `require` 找不到。
+> 本地开发模式：`cd sdk/nodejs && npm install && node test.js`（跑 RFC6238 测试向量）。
+> 本地开发时依赖需装在 `sdk/nodejs`（SDK 文件所在目录），不要在 `demo-site` 下单独装，否则 `require` 找不到。
 ```js
-const totp = require("./sdk/nodejs/minitotp");
+const totp = require("minitotp");
 const secret = totp.generateSecret();
 const uri = totp.buildOtpauthUri("MySite", "user@test.com", secret);
 const svg = totp.generateQrSvg(uri);
@@ -79,7 +79,8 @@ const ok = totp.verifyCode("123456", secret);
 
 ### Python
 ```bash
-pip install minitotp        # 发布 PyPI 后可直接安装
+pip install minitotp        # 从 PyPI 安装（当前版本 0.2.0）
+pip install "minitotp[qr]"  # 需要 generate_qr_svg 时带上二维码依赖
 # 本地开发模式：cd sdk/python && pip install -e .
 ```
 ```python
@@ -144,9 +145,10 @@ print("后端校验:", "通过 ✓" if verify_code(code, secret) else "失败 �
 
 ### Go
 ```bash
-cd sdk/go
-go test ./...
+go get github.com/Andy8-jing/minitotp/TOTP-SDK/sdk/go@v0.2.0
 ```
+> 模块位于仓库子目录 `TOTP-SDK/sdk/go`，因此 tag 形如 `TOTP-SDK/sdk/go/v0.2.0`（Go 模块规范）。
+> 本地开发：`cd sdk/go && go test ./...`
 ```go
 import minitotp "github.com/Andy8-jing/minitotp/TOTP-SDK/sdk/go"
 
