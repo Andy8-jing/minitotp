@@ -79,7 +79,7 @@ const ok = totp.verifyCode("123456", secret);
 
 ### Python
 ```bash
-pip install minitotp        # 从 PyPI 安装（当前版本 0.2.0）
+pip install minitotp        # 从 PyPI 安装（当前版本 0.2.1）
 pip install "minitotp[qr]"  # 需要 generate_qr_svg 时带上二维码依赖
 # 本地开发模式：cd sdk/python && pip install -e .
 ```
@@ -145,9 +145,9 @@ print("后端校验:", "通过 ✓" if verify_code(code, secret) else "失败 �
 
 ### Go
 ```bash
-go get github.com/Andy8-jing/minitotp/TOTP-SDK/sdk/go@v0.2.0
+go get github.com/Andy8-jing/minitotp/TOTP-SDK/sdk/go@v0.2.1
 ```
-> 模块位于仓库子目录 `TOTP-SDK/sdk/go`，因此 tag 形如 `TOTP-SDK/sdk/go/v0.2.0`（Go 模块规范）。
+> 模块位于仓库子目录 `TOTP-SDK/sdk/go`，因此 tag 形如 `TOTP-SDK/sdk/go/v0.2.1`（Go 模块规范）。
 > 本地开发：`cd sdk/go && go test ./...`
 ```go
 import minitotp "github.com/Andy8-jing/minitotp/TOTP-SDK/sdk/go"

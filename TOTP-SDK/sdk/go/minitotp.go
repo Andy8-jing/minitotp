@@ -33,8 +33,13 @@ func BuildOtpauthUri(issuer, account, secret string, period, digits int) string 
 }
 
 // CalcTOTP 计算 TOTP 验证码。
-// ts: unix 秒；period: 步长（默认 30）；digits: 位数（默认 6）。
+// ts: unix 秒，<=0 视为当前时间（与 VerifyCode、Node calcTOTP、Python calc_totp 一致；
+// 早期版本把 0 当字面 1970 年，导致 CalcTOTP(s,0,...) 算出的码永远验不过且不报错）。
+// period: 步长（默认 30）；digits: 位数（默认 6）。
 func CalcTOTP(secretB32 string, ts float64, period, digits int) (string, error) {
+	if ts <= 0 {
+		ts = float64(time.Now().Unix())
+	}
 	if period <= 0 {
 		period = 30
 	}

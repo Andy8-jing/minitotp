@@ -1,7 +1,10 @@
 // minitotp_test.go —— RFC6238 官方测试向量
 package minitotp
 
-import "testing"
+import (
+	"testing"
+	"time"
+)
 
 // RFC6238 附录 B 测试向量（secret 字节 = "12345678901234567890"）
 // 标准 base32 编码 = GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ
@@ -42,6 +45,24 @@ func TestVerifyCode(t *testing.T) {
 	bad, err := VerifyCode("000000", secretB32, 1, 30, 6, now)
 	if err != nil || bad {
 		t.Errorf("错误验证码不应通过: bad=%v err=%v", bad, err)
+	}
+}
+
+// ts<=0 应等价于"当前时间"，与 VerifyCode 及 Node/Python 默认语义一致。
+// 回归: 0.2.0 的 CalcTOTP 把 0 当 1970 年，算出的码配合 VerifyCode(…,0) 永远不通过。
+func TestCalcTOTPZeroTsMeansNow(t *testing.T) {
+	now := float64(time.Now().Unix())
+	got, err := CalcTOTP(secretB32, 0, 30, 6)
+	if err != nil {
+		t.Fatalf("CalcTOTP ts=0 err=%v", err)
+	}
+	want, _ := CalcTOTP(secretB32, now, 30, 6)
+	if got != want {
+		t.Errorf("ts=0 应取当前时间: got=%s want=%s", got, want)
+	}
+	ok, err := VerifyCode(got, secretB32, 1, 30, 6, 0)
+	if err != nil || !ok {
+		t.Errorf("ts=0 算出的码应能通过校验: ok=%v err=%v", ok, err)
 	}
 }
 

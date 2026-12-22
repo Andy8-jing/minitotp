@@ -1,6 +1,6 @@
 {
   "name": "minitotp",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "TOTP (RFC6238) 后端 SDK：生成密钥、otpauth URI、二维码、校验验证码",
   "main": "minitotp.js",
   "files": [
