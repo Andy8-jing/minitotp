@@ -50,22 +50,12 @@
 
 ---
 
-## 短版（B 站置顶评论用，约 200 字）
+## 短版（B 站置顶评论用，一句话）
 
 ```
-用 AI 写代码的看这段：把下面这段整段发给你的 AI（Cursor / Claude Code / Codex / 豆包都行），
-它会把 minitotp 集成进你的项目。
-
-请把开源 TOTP 二次验证 SDK minitotp 集成到我当前项目：先读
-https://gitee.com/andy_jing/minitotp 的 TOTP-SDK/docs/integrate.md 和 sdk 源码，
-再给方案、等我确认后再改代码。用户表加三列：totp_secret（加密存储）、totp_enabled（默认 0，
-首次校验通过才置 1）、totp_last_step（防同一个码重放）。绑定流程：生成密钥→二维码→扫码→
-提交 6 位码→首次通过才启用。登录时仅 totp_enabled=1 要求验证码，校验通过后比对时间步，
-<= 上次的拒绝。参数固定 period=30、digits=6、SHA1、window=1。只用 SDK 真实存在的函数，
-不要自己实现 TOTP，改动最小化并写注释。
+按 TOTP-SDK/docs/integrate.md 把 minitotp 集成进我的项目，先只给方案，我确认后再改代码。
 ```
-
----
+配合仓库链接一起发即可：https://gitee.com/andy_jing/minitotp
 
 ## 为什么这么写（几个不能省的句子）
 
