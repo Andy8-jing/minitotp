@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>S5 上线前三件事</title>
+<style>
+  :root{--cyan:#4fd1ff;--green:#37e6a3;--red:#ff5a6a;--ink:#e8f1ff;--dim:#9fb4d6}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:#04080f}
+  body{display:flex;align-items:center;justify-content:center;
+       font-family:"PingFang SC","Helvetica Neue",Arial,sans-serif;color:var(--ink)}
+  #stage{position:relative;width:1920px;height:1080px;flex:0 0 auto;transform:scale(1.3334);overflow:hidden;
+    background:
+      radial-gradient(1200px 760px at 20% 10%, rgba(79,209,255,.18), transparent 62%),
+      radial-gradient(1100px 720px at 84% 90%, rgba(55,230,163,.13), transparent 60%),
+      linear-gradient(150deg,#081428 0%,#0e2a55 52%,#123b74 100%);}
+  #grid{position:absolute;inset:0;
+    background-image:linear-gradient(rgba(120,180,255,.07) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(120,180,255,.07) 1px,transparent 1px);
+    background-size:80px 80px;
+    mask-image:radial-gradient(circle at 50% 45%,#000 45%,transparent 84%);
+    -webkit-mask-image:radial-gradient(circle at 50% 45%,#000 45%,transparent 84%);}
+
+  .beat{position:absolute;inset:0;opacity:0;transition:opacity .7s ease;
+        display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 120px}
+  .beat.on{opacity:1}
+
+  .kicker{font-size:24px;letter-spacing:8px;color:#8fb6e0;margin-bottom:18px}
+  .h1{font-size:76px;font-weight:800;letter-spacing:1px;text-align:center;line-height:1.2}
+  .h1 em{font-style:normal;background:linear-gradient(100deg,#7fe3ff,#37e6a3);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{margin-top:22px;font-size:26px;color:#a9c4e4;letter-spacing:2px;text-align:center}
+
+  /* 通用卡片头 */
+  .head{display:flex;align-items:center;gap:22px;margin-bottom:52px}
+  .num{width:74px;height:74px;border-radius:20px;display:flex;align-items:center;justify-content:center;
+    font-size:34px;font-weight:800;color:#04121f;background:linear-gradient(140deg,#8fe8ff,#37e6a3);
+    box-shadow:0 14px 34px rgba(55,230,163,.32)}
+  .title{font-size:52px;font-weight:700;letter-spacing:1px}
+  .row{display:flex;align-items:center;justify-content:center;gap:44px;width:100%}
+
+  .panel{background:rgba(10,26,52,.78);border:1px solid rgba(120,180,255,.22);border-radius:24px;
+    padding:34px 38px;box-shadow:0 34px 80px rgba(0,0,0,.45)}
+  .ptitle{font-size:18px;letter-spacing:3px;color:#8fb6e0;margin-bottom:20px}
+
+  table.db{width:640px;border-collapse:collapse;font-size:19px}
+  table.db th{text-align:left;color:#8fb6e0;font-weight:500;font-size:16px;letter-spacing:2px;padding:0 0 12px}
+  table.db td{padding:14px 0;border-top:1px solid rgba(120,180,255,.16);color:#cfe0f7;font-size:19px}
+  table.db td.key{color:#ff8f9a;letter-spacing:1px;font-family:ui-monospace,Menlo,monospace}
+  .badge{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#ffb3ba;
+    background:rgba(255,90,106,.14);border:1px solid rgba(255,90,106,.5);border-radius:30px;padding:4px 12px;margin-left:12px}
+
+  .arrowbox{display:flex;flex-direction:column;align-items:center;gap:12px;min-width:200px}
+  .arrowbox .lab{font-size:16px;color:#9dd8ff;letter-spacing:2px}
+  .lock{width:96px;height:96px;border-radius:26px;display:flex;align-items:center;justify-content:center;
+    font-size:44px;background:linear-gradient(140deg,rgba(79,209,255,.25),rgba(55,230,163,.25));
+    border:1px solid rgba(79,209,255,.55);box-shadow:0 0 40px rgba(79,209,255,.28)}
+  .cipher{font-family:ui-monospace,Menlo,monospace;font-size:20px;color:#9fe6ff;letter-spacing:1px;
+    background:rgba(79,209,255,.10);border:1px dashed rgba(79,209,255,.55);border-radius:12px;padding:12px 16px}
+
+  .hint{margin-top:46px;font-size:22px;color:#b9d2ee;letter-spacing:1px}
+  .hint b{color:#7fe3ff;font-weight:600}
+
+  /* 限流 */
+  .big{font-size:64px;font-weight:800;color:#fff}
+  .big small{display:block;font-size:18px;font-weight:400;color:#8fb6e0;letter-spacing:2px;margin-top:10px}
+  .bars{display:flex;gap:12px}
+  .bar{width:56px;height:96px;border-radius:12px;background:rgba(120,180,255,.16);
+    border:1px solid rgba(120,180,255,.3)}
+  .bar.fill{background:linear-gradient(180deg,#7fe3ff,#37e6a3);border-color:transparent;
+    box-shadow:0 0 22px rgba(79,209,255,.45)}
+  .bar.block{background:rgba(255,90,106,.16);border-color:rgba(255,90,106,.55);color:#ff8f9a;
+    display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800}
+  .counter{font-size:20px;color:#9dd8ff;letter-spacing:2px;margin-top:16px}
+  ul.acts{list-style:none;font-size:20px;color:#cfe0f7;line-height:2.05}
+  ul.acts li::before{content:"·";color:var(--green);font-weight:800;margin-right:12px}
+
+  /* 容错窗口 */
+  .slice-row{display:flex;align-items:center;gap:10px}
+  .slice{width:118px;height:96px;border-radius:14px;background:rgba(120,180,255,.12);
+    border:1px solid rgba(120,180,255,.26);display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:6px;font-size:14px;color:#8fb6e0}
+  .slice.now{background:rgba(55,230,163,.18);border-color:rgba(55,230,163,.7);color:#bff7e3;
+    box-shadow:0 0 28px rgba(55,230,163,.3)}
+  .slice span{font-size:22px;font-weight:700;color:#eaf6ff}
+  .slice.off{opacity:.34}
+  .slice.bad{background:rgba(255,90,106,.14);border-color:rgba(255,90,106,.5);color:#ffb3ba}
+  .legend{display:flex;gap:34px;margin-top:24px;font-size:18px;color:#b9d2ee}
+  .ok{color:#37e6a3;font-weight:700}
+  .no{color:#ff8f9a;font-weight:700}
+  .rulebox{margin-top:34px;font-size:20px;color:#cfe0f7;background:rgba(79,209,255,.10);
+    border-left:4px solid var(--cyan);border-radius:10px;padding:16px 22px}
+
+  /* 定位 */
+  .pos{display:flex;flex-direction:column;align-items:center;gap:16px}
+  .pos .t{font-size:64px;font-weight:800}
+  .pos .t em{font-style:normal;background:linear-gradient(100deg,#7fe3ff,#37e6a3);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .pos .n{font-size:30px;color:#a9c4e4;letter-spacing:1px}
+  .pos .n s{text-decoration:none;color:#ff8f9a}
+  .alt{margin-top:44px;display:flex;align-items:center;gap:18px;font-size:24px;color:#cfe0f7;
+    background:rgba(10,26,52,.72);border:1px solid rgba(120,180,255,.22);border-radius:60px;padding:16px 30px}
+  .alt b{color:#7fe3ff}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="grid"></div>
+
+  <!-- 0 引子 -->
+  <section class="beat" id="b0">
+    <div class="kicker">接入跑通之后</div>
+    <div class="h1">上线前<em>必须做</em>的三件事</div>
+    <div class="sub">存储 · 限流 · 容错窗口</div>
+  </section>
+
+  <!-- 1 密钥 -->
+  <section class="beat" id="b1">
+    <div class="head"><div class="num">1</div><div class="title">密钥必须加密存储</div></div>
+    <div class="row">
+      <div class="panel">
+        <div class="ptitle">数据库表 users</div>
+        <table class="db">
+          <tr><th>id</th><th>account</th><th>secret</th></tr>
+          <tr><td>1</td><td>user@example.com</td>
+              <td class="key">JBSWY3DPEHPK3PXP<span class="badge">明文</span></td></tr>
+          <tr><td>2</td><td>andy@example.com</td>
+              <td class="key">KRSXG5CTMVRXEZLU<span class="badge">明文</span></td></tr>
+        </table>
+      </div>
+
+      <div class="arrowbox">
+        <div class="lock">🔒</div>
+        <div class="lab">AES-GCM 加密</div>
+      </div>
+
+      <div class="panel">
+        <div class="ptitle">落库内容</div>
+        <div class="cipher">9f2c7ab1e0d5…4c71b93e</div>
+        <div style="margin-top:22px;font-size:18px;color:#9fb4d6">加密密钥放在 KMS / 环境变量，<br>与数据库分开管理</div>
+      </div>
+    </div>
+    <div class="hint">数据库里存明文密钥，等于把<b>所有人的二次验证</b>一起送出去</div>
+  </section>
+
+  <!-- 2 限流 -->
+  <section class="beat" id="b2">
+    <div class="head"><div class="num">2</div><div class="title">校验接口必须限流</div></div>
+    <div class="row">
+      <div class="panel">
+        <div class="big">1,000,000<small>六位数字的全部组合</small></div>
+      </div>
+      <div class="panel">
+        <div class="ptitle">同一用户 · 每分钟</div>
+        <div class="bars" id="bars">
+          <div class="bar fill"></div><div class="bar fill"></div><div class="bar fill"></div>
+          <div class="bar fill"></div><div class="bar fill"></div>
+          <div class="bar block" id="sixth">✕</div>
+        </div>
+        <div class="counter">5 次 / 分钟 · 第 6 次直接拒绝</div>
+      </div>
+      <div class="panel">
+        <div class="ptitle">连续失败后</div>
+        <ul class="acts">
+          <li>锁定账户一段时间</li>
+          <li>或加图形验证码</li>
+          <li>记录失败次数与 IP</li>
+        </ul>
+      </div>
+    </div>
+    <div class="hint">不限流的话，<b>暴力枚举是可行的</b></div>
+  </section>
+
+  <!-- 3 容错窗口 -->
+  <section class="beat" id="b3">
+    <div class="head"><div class="num">3</div><div class="title">容错窗口不要放大</div></div>
+    <div class="panel" style="width:1180px">
+      <div class="ptitle">时间片（每片 30 秒）· 当前码只在「现在」这一片有效</div>
+      <div class="slice-row">
+        <div class="slice off"><span>-60s</span></div>
+        <div class="slice off"><span>-30s</span></div>
+        <div class="slice now"><span>现在</span>当前时间片</div>
+        <div class="slice off"><span>+30s</span></div>
+        <div class="slice off"><span>+60s</span></div>
+      </div>
+      <div class="legend">
+        <div><span class="ok">✓ window=1</span>　覆盖前后各一片，足够抵消手机时间偏差</div>
+        <div><span class="no">✕ window=5</span>　前后各五片，等于给重放攻击留门</div>
+      </div>
+      <div class="rulebox">另外：校验成功后，<b>同一个验证码在同一时间片内只接受一次</b></div>
+    </div>
+  </section>
+
+  <!-- 4 定位 -->
+  <section class="beat" id="b4">
+    <div class="pos">
+      <div class="t">TOTP <em>显著抬高撞库成本</em></div>
+      <div class="n">但它<s>不是</s>万能钥匙 · 面对钓鱼要另一套方案</div>
+      <div class="alt">抗钓鱼方案：<b>FIDO2 / Passkey</b>（绑定域名，另一套东西）</div>
+      <div style="margin-top:26px;font-size:22px;color:#8fb6e0;letter-spacing:2px">有时间会单独出一期视频介绍</div>
+    </div>
+  </section>
+</div>
+
+<script>
+const Q = new URLSearchParams(location.search);
+const FORCE = Q.has('t') ? parseFloat(Q.get('t')) : null;
+if (Q.get('flat')==='1'){
+  const st0=document.getElementById('stage'); st0.style.transform='none';
+}
+if (FORCE !== null){
+  const st=document.createElement('style'); st.textContent='*{transition:none !important}';
+  document.head.appendChild(st);
+}
+const T0 = performance.now() - (FORCE !== null ? FORCE*1000 : 0);
+const B = {b0:[0,6.0], b1:[5.8,21.2], b2:[21.0,39.4], b3:[39.2,59.6], b4:[59.4,88]};
+const el = id => document.getElementById(id);
+function setBeat(t){
+  for (const k in B) el(k).classList.toggle('on', t>=B[k][0] && t<B[k][1]);
+}
+function loop(){ setBeat((performance.now()-T0)/1000); requestAnimationFrame(loop); }
+loop();
+</script>
+</body>
+</html>

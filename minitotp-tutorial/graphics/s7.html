@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>S7 结尾板</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:#04080f;
+    font-family:"PingFang SC","Helvetica Neue",Arial,sans-serif;color:#e8f1ff}
+  body{display:flex;align-items:center;justify-content:center}
+  #stage{position:relative;width:1920px;height:1080px;flex:0 0 auto;overflow:hidden;
+    background:
+      radial-gradient(1100px 700px at 22% 12%, rgba(79,209,255,.20), transparent 62%),
+      radial-gradient(1000px 660px at 82% 88%, rgba(55,230,163,.15), transparent 60%),
+      linear-gradient(150deg,#081428 0%,#0e2a55 52%,#123b74 100%);}
+  #grid{position:absolute;inset:0;
+    background-image:linear-gradient(rgba(120,180,255,.07) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(120,180,255,.07) 1px,transparent 1px);
+    background-size:80px 80px;
+    mask-image:radial-gradient(circle at 50% 48%,#000 42%,transparent 84%);
+    -webkit-mask-image:radial-gradient(circle at 50% 48%,#000 42%,transparent 84%);}
+  .wrap{position:absolute;inset:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:0}
+  .logo{font-size:126px;font-weight:800;letter-spacing:-1px;line-height:1;
+    background:linear-gradient(100deg,#ffffff,#a9e8ff 45%,#37e6a3);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .tag{margin-top:20px;font-size:26px;color:#a9c4e4;letter-spacing:3px}
+  .rule{width:180px;height:3px;border-radius:3px;margin:46px 0 44px;
+    background:linear-gradient(90deg,#7fe3ff,#37e6a3)}
+  .row{display:flex;align-items:center;gap:26px;font-size:30px;color:#dce9fb}
+  .row b{color:#7fe3ff;font-weight:600}
+  .dot{width:6px;height:6px;border-radius:50%;background:#4a6b93}
+  .langs{display:flex;gap:22px;margin-top:52px}
+  .badge{display:flex;align-items:center;gap:12px;font-size:22px;color:#d6e6fa;
+    background:rgba(10,26,52,.75);border:1px solid rgba(120,180,255,.26);
+    border-radius:60px;padding:12px 26px 12px 12px}
+  .ic{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;
+    justify-content:center;font-size:18px;font-weight:800;color:#06121f}
+  .py{background:linear-gradient(140deg,#ffe066,#4fd1ff)}
+  .js{background:linear-gradient(140deg,#ffd84d,#f7df1e)}
+  .go{background:linear-gradient(140deg,#8ff3ff,#37b6e6)}
+  .foot{position:absolute;bottom:70px;left:0;right:0;text-align:center;
+    font-size:22px;color:#8fb6e0;letter-spacing:4px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="grid"></div>
+  <div class="wrap">
+    <div class="logo">minitotp</div>
+    <div class="tag">TOTP 二次验证 · Python / Node / Go</div>
+    <div class="rule"></div>
+    <div class="row">
+      <span>仓库在<b>简介</b></span><span class="dot"></span>
+      <span><b>MIT</b> 协议</span><span class="dot"></span>
+      <span>欢迎提 <b>issue</b></span>
+    </div>
+    <div class="langs">
+      <div class="badge"><div class="ic py">Py</div>Python</div>
+      <div class="badge"><div class="ic js">JS</div>Node.js</div>
+      <div class="badge"><div class="ic go">Go</div>Go SDK</div>
+    </div>
+  </div>
+  <div class="foot">点赞 · 关注 · 下期见</div>
+</div>
+<script>
+const Q=new URLSearchParams(location.search);
+if(Q.get('flat')==='1'){document.getElementById('stage').style.transform='none';}
+</script>
+</body>
+</html>

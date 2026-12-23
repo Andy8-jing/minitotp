@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>S1 开场</title>
+<style>
+  :root{
+    --bg1:#081428; --bg2:#0e2a55; --bg3:#123b74;
+    --cyan:#4fd1ff; --green:#37e6a3; --ink:#e8f1ff; --dim:#9fb4d6;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:#04080f}
+  body{display:flex;align-items:center;justify-content:center}
+  body{font-family:"PingFang SC","Helvetica Neue",Arial,sans-serif;color:var(--ink)}
+  #stage{position:relative;width:1920px;height:1080px;flex:0 0 auto;transform:scale(1.3334);
+    background:
+      radial-gradient(1200px 760px at 22% 12%, rgba(79,209,255,.20), transparent 62%),
+      radial-gradient(1100px 700px at 82% 88%, rgba(55,230,163,.14), transparent 60%),
+      linear-gradient(150deg,var(--bg1) 0%,var(--bg2) 52%,var(--bg3) 100%);
+    overflow:hidden}
+  #grid{position:absolute;inset:0;
+    background-image:linear-gradient(rgba(120,180,255,.07) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(120,180,255,.07) 1px,transparent 1px);
+    background-size:80px 80px;
+    mask-image:radial-gradient(circle at 50% 45%,#000 45%,transparent 82%);
+    -webkit-mask-image:radial-gradient(circle at 50% 45%,#000 45%,transparent 82%);}
+
+  .beat{position:absolute;inset:0;opacity:0;transition:opacity .8s ease}
+  .beat.on{opacity:1}
+
+  /* ── B1 登录页 ── */
+  #b1{display:flex;align-items:center;justify-content:center}
+  .login{width:640px;padding:56px 64px 60px;border-radius:28px;
+    background:rgba(10,26,52,.82);border:1px solid rgba(120,180,255,.22);
+    box-shadow:0 40px 90px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06);
+    backdrop-filter:blur(6px)}
+  .brand{display:flex;align-items:center;gap:14px;margin-bottom:40px}
+  .dot{width:34px;height:34px;border-radius:10px;background:linear-gradient(140deg,var(--cyan),var(--green));
+    box-shadow:0 0 22px rgba(79,209,255,.55)}
+  .brand b{font-size:26px;letter-spacing:.5px;color:#dbe9ff;font-weight:600}
+  .field{margin-bottom:22px}
+  .field span{display:block;font-size:17px;color:var(--dim);margin-bottom:10px;letter-spacing:.5px}
+  .field div{height:64px;border-radius:14px;background:rgba(255,255,255,.06);
+    border:1px solid rgba(120,180,255,.25);display:flex;align-items:center;padding:0 22px;
+    font-size:20px;color:#cfe0f7}
+  .field div.ph{color:#6f86a8}
+  .btn{margin-top:14px;height:66px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+    font-size:22px;font-weight:600;color:#04121f;letter-spacing:2px;
+    background:linear-gradient(120deg,#7fe3ff,#4fd1ff 45%,#37e6a3);
+    box-shadow:0 12px 30px rgba(79,209,255,.35);transition:box-shadow .3s}
+  .btn.hover{box-shadow:0 0 0 6px rgba(79,209,255,.18),0 18px 46px rgba(79,209,255,.5)}
+
+  .q{position:absolute;left:150px;top:300px;font-size:54px;font-weight:700;line-height:1.35;
+     color:#ffffff;text-shadow:0 8px 40px rgba(0,0,0,.55)}
+  .q small{display:block;font-size:26px;font-weight:400;color:#9dd8ff;margin-top:18px;letter-spacing:2px}
+  .q u{text-decoration:none;border-bottom:6px solid rgba(79,209,255,.7);padding-bottom:6px}
+
+  /* 鼠标 */
+  #cursor{position:absolute;width:32px;height:32px;pointer-events:none;
+    filter:drop-shadow(0 6px 12px rgba(0,0,0,.6))}
+
+  /* ── B2 登录页 + 手机 ── */
+  #b2{display:flex;align-items:center;justify-content:center}
+  .b2row{display:flex;align-items:center;gap:56px;transform:scale(1.10)}
+  .side{display:flex;flex-direction:column;align-items:center;gap:22px}
+  .sidecap{font-size:22px;letter-spacing:3px;color:#9fb4d6}
+  .minilogin{width:430px;padding:30px 32px 32px;border-radius:22px;background:rgba(10,26,52,.82);
+    border:1px solid rgba(120,180,255,.22);box-shadow:0 30px 70px rgba(0,0,0,.45)}
+  .ml-title{display:flex;align-items:center;gap:10px;font-size:19px;color:#cfe0f7;margin-bottom:22px}
+  .dot.s{width:20px;height:20px;border-radius:6px}
+  .ml-field{display:flex;align-items:center;justify-content:space-between;height:56px;margin-bottom:12px;
+    padding:0 16px;border-radius:12px;background:rgba(255,255,255,.05);
+    border:1px solid rgba(120,180,255,.18);font-size:15px;color:#7f97b8}
+  .ml-field b{font-weight:500;color:#cfe0f7;font-size:16px}
+  .ml-field.focus{border:1px dashed rgba(79,209,255,.85);background:rgba(79,209,255,.10);
+    box-shadow:0 0 0 4px rgba(79,209,255,.10)}
+  .ml-field.focus b{color:#9fe6ff;letter-spacing:2px}
+  .ml-btn{margin-top:16px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+    font-size:17px;font-weight:600;letter-spacing:3px;color:#cfe0f7;
+    background:rgba(120,180,255,.16);border:1px solid rgba(120,180,255,.28)}
+  .flow{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:40px}
+  .flowtxt{font-size:17px;color:#9dd8ff;letter-spacing:2px}
+  .phone{width:300px;height:600px;border-radius:42px;padding:12px;
+    background:linear-gradient(160deg,#233a5c,#0d1c33);border:1px solid rgba(140,190,255,.35);
+    box-shadow:0 40px 90px rgba(0,0,0,.55)}
+  .screen{width:100%;height:100%;border-radius:32px;background:#08121f;overflow:hidden;
+    display:flex;flex-direction:column;align-items:center;padding-top:52px}
+  .screen .app{font-size:15px;color:#7fa3cc;letter-spacing:2px}
+  .code{margin-top:44px;font-size:52px;font-weight:700;letter-spacing:8px;color:#eaf6ff;
+    font-variant-numeric:tabular-nums;text-shadow:0 0 26px rgba(79,209,255,.55)}
+  .ring{margin-top:36px;width:106px;height:106px;position:relative}
+  .ring svg{transform:rotate(-90deg);width:106px;height:106px}
+  .ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:30px;color:#9dd8ff;font-variant-numeric:tabular-nums}
+  .mobilenote{font-size:16px;color:#7fa3cc;letter-spacing:1px;margin-top:-6px}
+  .chips{display:flex;gap:12px;margin-top:26px}
+  .chip{display:flex;align-items:center;gap:8px;font-size:16px;color:#dbe7f7;
+    background:rgba(55,230,163,.12);border:1px solid rgba(55,230,163,.45);
+    border-radius:40px;padding:8px 16px;opacity:0;transform:translateY(10px);
+    transition:opacity .5s ease,transform .5s ease}
+  .chip.on{opacity:1;transform:none}
+  .ok{color:#37e6a3;font-weight:700}
+
+  /* ── B3 三语言 ── */
+  #b3{display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .wordmark{font-size:104px;font-weight:700;letter-spacing:-1px;
+    background:linear-gradient(100deg,#ffffff,#9fe6ff 55%,#37e6a3);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .tagline{margin-top:10px;font-size:26px;color:#9fb4d6;letter-spacing:6px}
+  .langs{margin-top:78px;display:flex;gap:52px}
+  .mono{width:84px;height:84px;border-radius:22px;display:flex;align-items:center;justify-content:center;
+    font-size:34px;font-weight:800;letter-spacing:0;color:#04121f;
+    background:linear-gradient(140deg,var(--c1),var(--c2));
+    box-shadow:0 12px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.35)}
+  .lang{width:250px;height:210px;border-radius:26px;background:rgba(10,26,52,.72);
+    border:1px solid rgba(120,180,255,.2);display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:22px;opacity:.22;transform:translateY(14px);
+    transition:all .55s ease}
+  .lang.on{opacity:1;transform:none;border-color:rgba(79,209,255,.75);
+    box-shadow:0 0 0 1px rgba(79,209,255,.35),0 26px 60px rgba(20,90,160,.45)}
+  .lang p{font-size:24px;color:#d6e6fb;letter-spacing:1px}
+
+  /* ── B4 主标题 ── */
+  #b4{display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .title{font-size:112px;font-weight:800;letter-spacing:2px;color:#fff;
+    text-shadow:0 20px 60px rgba(0,0,0,.5)}
+  .title em{font-style:normal;background:linear-gradient(100deg,#7fe3ff,#37e6a3);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{margin-top:36px;font-size:34px;color:#a9c4e4;letter-spacing:4px}
+  .rule{margin-top:44px;width:180px;height:6px;border-radius:6px;
+    background:linear-gradient(90deg,var(--cyan),var(--green))}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="grid"></div>
+
+  <!-- B1 -->
+  <section class="beat" id="b1">
+    <div class="q">只靠账号 + 密码？<small>账户被盗的第一入口，往往就是这里</small></div>
+    <div class="login">
+      <div class="brand"><div class="dot"></div><b>MySite 控制台</b></div>
+      <div class="field"><span>账号</span><div class="ph">user@example.com</div></div>
+      <div class="field"><span>密码</span><div class="ph">••••••••••</div></div>
+      <div class="btn" id="loginBtn">登 录</div>
+    </div>
+    <svg id="cursor" viewBox="0 0 24 24" fill="#ffffff" stroke="#0b1524" stroke-width="1.2">
+      <path d="M4 2 L4 19.5 L9.2 14.8 L12.4 21.6 L15.4 20.2 L12.2 13.6 L19.2 13.2 Z"/>
+    </svg>
+  </section>
+
+  <!-- B2 登录页 + 手机 -->
+  <section class="beat" id="b2">
+    <div class="b2row">
+      <div class="side">
+        <div class="sidecap">你的登录页</div>
+        <div class="minilogin">
+          <div class="ml-title"><span class="dot s"></span>MySite 登录</div>
+          <div class="ml-field">账号<b>user@example.com</b></div>
+          <div class="ml-field">密码<b>••••••••</b></div>
+          <div class="ml-field focus">动态码<b>＿ ＿ ＿ ＿ ＿ ＿</b></div>
+          <div class="ml-btn">验 证</div>
+        </div>
+      </div>
+
+      <div class="flow">
+        <div class="flowtxt">输入 6 位码</div>
+        <svg width="132" height="34" viewBox="0 0 132 34">
+          <path d="M124 17 H16" stroke="#4fd1ff" stroke-width="3" fill="none"
+                stroke-linecap="round" stroke-dasharray="9 7"/>
+          <path d="M22 7 L8 17 L22 27" stroke="#4fd1ff" stroke-width="3" fill="none"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <div class="side">
+        <div class="sidecap">手机上的验证器 App</div>
+        <div class="phone"><div class="screen">
+          <div class="app">身份验证器</div>
+          <div class="code" id="code">482 751</div>
+          <div class="ring">
+            <svg viewBox="0 0 106 106">
+              <circle cx="53" cy="53" r="46" stroke="rgba(120,180,255,.18)" stroke-width="7" fill="none"/>
+              <circle id="arc" cx="53" cy="53" r="46" stroke="#4fd1ff" stroke-width="7" fill="none"
+                      stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="0"/>
+            </svg>
+            <b id="left">12</b>
+          </div>
+        </div></div>
+        <div class="mobilenote">6 位码每 30 秒自动换一次</div>
+        <div class="chips">
+          <div class="chip" id="c1"><span class="ok">✓</span>不用等短信</div>
+          <div class="chip" id="c2"><span class="ok">✓</span>断网也能出码</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- B3 -->
+  <section class="beat" id="b3">
+    <div class="wordmark">minitotp</div>
+    <div class="tagline">极简 TOTP 二次验证 SDK</div>
+    <div class="langs">
+      <div class="lang" id="l1"><div class="mono" style="--c1:#5aa9e6;--c2:#ffd43b">Py</div><p>Python</p></div>
+      <div class="lang" id="l2"><div class="mono" style="--c1:#9fd65c;--c2:#3c873a">JS</div><p>Node.js</p></div>
+      <div class="lang" id="l3"><div class="mono" style="--c1:#8fe8ff;--c2:#00acd7">Go</div><p>Go</p></div>
+    </div>
+  </section>
+
+  <!-- B4 -->
+  <section class="beat" id="b4">
+    <div class="title"><em>4 行</em>搞定二次验证</div>
+    <div class="sub">minitotp · Python / Node.js / Go 三语言 SDK</div>
+    <div class="rule"></div>
+  </section>
+</div>
+
+<script>
+const Q = new URLSearchParams(location.search);
+const FORCE = Q.has('t') ? parseFloat(Q.get('t')) : null;   // 截图用：?t=秒
+if (Q.get('flat')==='1'){                                   // 1:1 出图（不做整屏放大）
+  const st0=document.getElementById('stage');
+  st0.style.transform='none'; st0.style.margin='0';
+}
+if (FORCE !== null){                                        // 截图时关掉过渡，直接到位
+  const st = document.createElement('style');
+  st.textContent = '*{transition:none !important}';
+  document.head.appendChild(st);
+}
+const T0 = performance.now() - (FORCE !== null ? FORCE * 1000 : 0);
+
+const B = {b1:[0,12.2], b2:[12.0,26.3], b3:[26.1,38.2], b4:[38.0,46.5]};
+const el = id => document.getElementById(id);
+let codeLeft = 12;
+let lastDigitSwap = 0;
+
+function setBeat(t){
+  for (const k in B){
+    const on = t >= B[k][0] && t < B[k][1] + .6;
+    el(k).classList.toggle('on', on);
+  }
+  // 鼠标：6s 开始移向登录按钮
+  const cur = el('cursor');
+  if (cur){
+    const p = Math.min(1, Math.max(0, (t - 5.4) / 3.2));
+    const e = p<.5 ? 2*p*p : 1-Math.pow(-2*p+2,2)/2;         // easeInOutQuad
+    cur.style.left = (300 + e * 560) + 'px';
+    cur.style.top  = (250 + e * 352) + 'px';
+    el('loginBtn').classList.toggle('hover', t > 8.6 && t < 12);
+  }
+  // 手机：倒计时
+  if (t >= 11 && t < 27){
+    const left = Math.max(0, Math.ceil(12 - (t - 11)));
+    el('left').textContent = left;
+    const frac = Math.min(1, (t - 11) / 12);
+    el('arc').setAttribute('stroke-dashoffset', (289 * frac).toFixed(1));
+    if (t > 23.6 && lastDigitSwap === 0){ lastDigitSwap = 1; el('code').textContent = '139 604'; }
+  }
+  el('c1').classList.toggle('on', t > 14.2);
+  el('c2').classList.toggle('on', t > 17.4);
+  // 三语言依次点亮
+  el('l1').classList.toggle('on', t > 28.4);
+  el('l2').classList.toggle('on', t > 30.2);
+  el('l3').classList.toggle('on', t > 32.0);
+}
+
+function loop(){
+  const t = (performance.now() - T0) / 1000;
+  setBeat(t);
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>

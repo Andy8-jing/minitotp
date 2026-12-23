@@ -23,3 +23,9 @@ WxTOTP/
 
 # 发布附件（npm pack / wheel 产物，不提交）
 release/
+
+# 教程：只入库源码与文档，配音/成片/中间图/打包产物都不入库
+minitotp-tutorial/assets/
+minitotp-tutorial/demo-clips/
+minitotp-tutorial/演示工程.zip
+minitotp-tutorial/graphics/s1_title.png

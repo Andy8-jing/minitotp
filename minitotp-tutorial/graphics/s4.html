@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>S4 端到端演示 · 分层动画</title>
+<style>
+  :root{--cyan:#4fd1ff;--green:#37e6a3;--red:#ff5a6a;--ink:#e8f1ff;--dim:#9fb4d6;--bg:#0a1526}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:#04080f}
+  body{display:flex;align-items:center;justify-content:center;
+       font-family:"PingFang SC","Helvetica Neue",Arial,sans-serif;color:var(--ink)}
+  #stage{position:relative;width:1920px;height:1080px;flex:0 0 auto;transform:scale(1.3334);overflow:hidden;
+    background:
+      radial-gradient(1200px 720px at 18% 8%, rgba(79,209,255,.16), transparent 62%),
+      radial-gradient(1100px 700px at 86% 92%, rgba(55,230,163,.12), transparent 60%),
+      linear-gradient(150deg,#081428 0%,#0e2a55 55%,#123b74 100%);}
+  #grid{position:absolute;inset:0;
+    background-image:linear-gradient(rgba(120,180,255,.06) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(120,180,255,.06) 1px,transparent 1px);
+    background-size:80px 80px;
+    mask-image:radial-gradient(circle at 50% 50%,#000 45%,transparent 86%);
+    -webkit-mask-image:radial-gradient(circle at 50% 50%,#000 45%,transparent 86%);}
+
+  .fade{opacity:0;transition:opacity .55s ease}
+  .fade.on{opacity:1}
+  #code.dimmed{opacity:.12;filter:blur(3px);transition:all .5s ease}
+  #page.dimmed{opacity:.14;filter:blur(3px);transition:all .5s ease}
+
+  /* ── 标题卡 ── */
+  #title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:40}
+  #title .k{font-size:24px;letter-spacing:8px;color:#8fb6e0;margin-bottom:18px}
+  #title .h{font-size:74px;font-weight:800;letter-spacing:1px;
+    background:linear-gradient(100deg,#ffffff,#a9e8ff 45%,#37e6a3);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  #title .s{margin-top:20px;font-size:26px;color:#a9c4e4;letter-spacing:2px}
+
+  /* ── 左：前端页面 ── */
+  .label{position:absolute;font-size:17px;letter-spacing:4px;color:#7ea6cf}
+  #labL{left:80px;top:150px}
+  #labR{left:1080px;top:150px}
+
+  #page{position:absolute;left:80px;top:186px;width:820px;height:800px;border-radius:18px;overflow:hidden;
+    background:#f7f8fa;color:#1f2937;box-shadow:0 34px 80px rgba(0,0,0,.5)}
+  #page .bar{height:44px;background:#e9edf3;display:flex;align-items:center;gap:8px;padding:0 16px}
+  #page .dot{width:11px;height:11px;border-radius:50%}
+  #page .url{margin-left:14px;flex:1;height:26px;border-radius:13px;background:#fff;
+    font-size:14px;color:#6b7280;display:flex;align-items:center;padding:0 14px;font-family:ui-monospace,Menlo,monospace}
+  #page .body{padding:26px 32px}
+  #page h2{font-size:25px;font-weight:700;color:#111827}
+  .item{margin-top:20px;opacity:0;transform:translateY(10px);transition:all .5s ease}
+  .item.on{opacity:1;transform:none}
+  .item .k{font-size:15px;color:#6b7280;letter-spacing:1px}
+  .item .v{margin-top:6px;font-family:ui-monospace,Menlo,monospace;font-size:16px;color:#0f172a;
+    background:#eef2f7;border-radius:8px;padding:9px 12px;word-break:break-all;border-left:3px solid #94a3b8}
+  .item.qr .v{background:none;border:0;padding:0}
+  .qbox{width:196px;height:196px;border-radius:10px;background:#fff;border:2px dashed #cbd5e1;
+    display:flex;align-items:center;justify-content:center}
+  .qbox svg{width:180px;height:180px}
+  form.v{margin-top:26px;display:flex;gap:12px;align-items:center}
+  form.v input{flex:1;height:52px;border-radius:10px;border:2px solid #cbd5e1;padding:0 16px;
+    font-size:24px;letter-spacing:8px;font-family:ui-monospace,Menlo,monospace;color:#0f172a;background:#fff}
+  form.v button{height:52px;padding:0 26px;border-radius:10px;border:0;background:#2563eb;color:#fff;font-size:18px}
+  #result{margin-top:16px;font-size:20px;font-weight:700;height:30px}
+  #result.ok{color:#16a34a}
+  #result.bad{color:#dc2626}
+  .hot{box-shadow:0 0 0 4px rgba(79,209,255,.55), 0 0 30px rgba(79,209,255,.55);border-radius:10px;
+       transition:box-shadow .35s ease}
+
+  /* ── 右：代码面板 ── */
+  #code{position:absolute;left:1060px;top:186px;width:800px;height:800px;border-radius:18px;overflow:hidden;
+    background:#0c1626;border:1px solid rgba(120,180,255,.22);box-shadow:0 34px 80px rgba(0,0,0,.5)}
+  #code .bar{height:44px;background:rgba(12,26,46,.95);display:flex;align-items:center;gap:10px;
+    padding:0 16px;border-bottom:1px solid rgba(120,180,255,.16);font-size:14px;color:#8fb6e0;letter-spacing:1px}
+  #code .bar .f{color:#cfe0f7}
+  #code .pane{position:absolute;left:0;right:0;top:44px;bottom:0;padding:16px 0;overflow:hidden}
+  .snip{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);opacity:0;transition:opacity .45s ease}
+  .snip.on{opacity:1}
+  .snip .cap{font-size:14px;color:#7fe3ff;letter-spacing:.5px;padding:0 6px 12px 70px}
+  .ln{display:flex;font-family:ui-monospace,Menlo,monospace;font-size:15.5px;line-height:26px;
+      white-space:pre;border-left:3px solid transparent}
+  .ln .no{width:52px;flex:0 0 52px;text-align:right;padding-right:14px;color:#3f5f86;font-size:13px}
+  .ln .cd{color:#c9dcf5}
+  .ln .cd .s{color:#7fe3ff}
+  .ln .cd .c{color:#5e7ea6}
+  .ln .cd .k{color:#ff9ec4}
+  .ln .cd .f{color:#ffd479}
+  .ln.hl{border-left-color:var(--green);background:rgba(55,230,163,.14)}
+  .ln.hl .no{color:#7ff0c6}
+  /* 全文速览 */
+  #sFull{top:44px;transform:none;height:auto;bottom:0}
+  #sFull .scr{position:absolute;left:0;right:0;top:10px;will-change:transform}
+  #sFull pre{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:18px;color:#c9dcf5;white-space:pre-wrap;overflow-wrap:anywhere;padding:0 18px}
+  #sFull .c{color:#5e7ea6}
+  #sFull .k{color:#ff9ec4}
+  #sFull .st{color:#7fe3ff}
+  #sFull .fn{color:#ffd479}
+
+  /* 终端 */
+  #term{position:absolute;left:1060px;top:186px;width:800px;height:800px;border-radius:18px;
+    background:#0b0f14;border:1px solid rgba(120,180,255,.18);padding:26px 30px;
+    font-family:ui-monospace,Menlo,monospace;font-size:19px;color:#d7e6f7;z-index:20;
+    box-shadow:0 34px 80px rgba(0,0,0,.55)}
+  #term .p{color:#37e6a3}
+  #term .out{color:#9fb4d6}
+
+  /* 手机 */
+  #phone{position:absolute;right:40px;top:150px;width:300px;height:620px;border-radius:38px;
+    background:#0b1420;border:2px solid rgba(120,180,255,.35);box-shadow:0 30px 70px rgba(0,0,0,.6);
+    z-index:30;opacity:0;transform:translateX(60px);transition:all .6s ease;padding:14px}
+  #phone.on{opacity:1;transform:none}
+  #phone .scr{width:100%;height:100%;border-radius:26px;background:#0e1b2e;overflow:hidden;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+  #phone .t{font-size:15px;color:#8fb6e0;letter-spacing:2px}
+  #phone .code{font-size:46px;font-weight:800;letter-spacing:6px;
+    font-family:ui-monospace,Menlo,monospace;color:#fff}
+  #phone .ring{width:96px;height:96px;border-radius:50%;
+    background:conic-gradient(#37e6a3 var(--p,70%), rgba(120,180,255,.18) 0);
+    display:flex;align-items:center;justify-content:center}
+  #phone .ring i{width:78px;height:78px;border-radius:50%;background:#0e1b2e;display:flex;
+    align-items:center;justify-content:center;font-size:22px;color:#7fe3ff;font-style:normal}
+
+  /* Mina令牌 小程序码 */
+  #mina{position:absolute;left:912px;top:320px;width:600px;z-index:34;opacity:0;transform:translateY(14px);
+    transition:all .6s ease;display:flex;align-items:center;gap:26px;
+    background:rgba(10,26,52,.92);border:1px solid rgba(120,180,255,.3);border-radius:20px;padding:22px 26px;
+    box-shadow:0 30px 70px rgba(0,0,0,.55)}
+  #mina.on{opacity:1;transform:none}
+  #mina .qrwrap{width:236px;height:236px;border-radius:14px;background:#fff;padding:8px;flex:0 0 236px}
+  #mina img{width:100%;height:100%;object-fit:contain;display:block}
+  #mina .n{font-size:34px;font-weight:800;letter-spacing:1px;
+    background:linear-gradient(100deg,#ffffff,#7fe3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  #mina .d{margin-top:10px;font-size:19px;color:#cfe0f7}
+  #mina .d2{margin-top:8px;font-size:15px;color:#8fb6e0;line-height:1.6}
+
+  /* URI 放大 */
+  #urizoom{position:absolute;left:0;right:0;top:236px;z-index:35;opacity:0;transition:opacity .5s ease}
+  #urizoom.on{opacity:1}
+  #urizoom .t{font-size:22px;letter-spacing:4px;color:#9fc3e6;margin-bottom:20px;text-align:center}
+  #urizoom .u{font-family:ui-monospace,Menlo,monospace;font-size:21px;line-height:1.5;color:#dbe9fb;
+    width:fit-content;margin:0 auto;
+    background:rgba(8,20,38,.94);border:1px solid rgba(120,180,255,.28);border-radius:18px;padding:34px 46px;
+    box-shadow:0 34px 80px rgba(0,0,0,.5)}
+  #urizoom .l1{color:#9fc3e6}
+  #urizoom .l2{margin-top:20px;white-space:nowrap}
+  #urizoom .seg{border-radius:7px;padding:3px 8px;margin:0 2px;background:rgba(79,209,255,.16);color:#bff2ff;
+    transition:background .4s ease,outline-color .4s ease}
+  #urizoom .seg.p{background:rgba(55,230,163,.16);color:#bff7e3}
+  .tags{display:flex;gap:16px;justify-content:center;margin-top:26px}
+  .tag{font-size:18px;color:#d6e6fa;background:rgba(10,26,52,.85);border:1px solid rgba(120,180,255,.3);
+    border-radius:40px;padding:10px 22px}
+  .tag b{color:#7fe3ff}
+  #urizoom .note{margin-top:26px;text-align:center;font-size:22px;color:#a9c4e4;letter-spacing:1px}
+
+  /* 参数不一致 */
+  #mismatch{position:absolute;left:120px;right:120px;top:250px;z-index:36;opacity:0;transition:opacity .5s ease}
+  #mismatch.on{opacity:1}
+  #mismatch{display:flex;flex-direction:column;justify-content:center;top:0;bottom:0}
+  #mismatch .row{display:grid;grid-template-columns:40px 190px 1fr;align-items:center;
+    width:900px;margin:0 auto 22px;font-size:27px;color:#dbe9fb}
+  #mismatch .k{font-weight:700}
+  #mismatch .d{color:#bccfe8}
+  #mismatch .x{color:#ff5a6a;font-weight:800}
+  #mismatch .ck{color:#37e6a3;font-weight:800}
+  #mismatch .warn{margin-top:22px;text-align:center;font-size:26px;color:#ffb3ba;
+    background:rgba(255,90,106,.12);border:1px solid rgba(255,90,106,.45);border-radius:14px;padding:16px}
+
+  /* 真实项目：数据库三个字段 */
+  #db{position:absolute;inset:0;z-index:38;opacity:0;transition:opacity .5s ease;
+    display:flex;flex-direction:column;justify-content:center;align-items:center}
+  #db.on{opacity:1}
+  #db .hd{font-size:34px;font-weight:800;color:#eaf4ff;letter-spacing:1px;margin-bottom:8px}
+  #db .hd .tagx{display:inline-block;margin-right:16px;font-size:20px;font-weight:700;
+    color:#7fe3ff;background:rgba(79,209,255,.14);border:1px solid rgba(79,209,255,.5);
+    border-radius:30px;padding:5px 16px;vertical-align:3px}
+  #db .sub{font-size:22px;color:#9fb4d6;margin-bottom:34px;letter-spacing:1px}
+  #db .rows{width:1500px}
+  #db .row{display:grid;grid-template-columns:56px 300px 150px 1fr;align-items:center;gap:14px;
+    padding:15px 22px;margin-bottom:14px;border-radius:14px;
+    background:rgba(9,25,48,.72);border:1px solid rgba(120,180,255,.16);
+    opacity:0;transform:translateY(8px);transition:all .5s ease}
+  #db.sk .row{opacity:.22}
+  #db .row.on{opacity:1;transform:none;border-color:rgba(55,230,163,.6);background:rgba(11,38,58,.9);
+    box-shadow:0 18px 40px rgba(0,0,0,.35)}
+  #db .row .idx{font-family:ui-monospace,Menlo,monospace;font-size:18px;color:#6f8fb8}
+  #db .row .fld{font-family:ui-monospace,Menlo,monospace;font-size:27px;font-weight:700;color:#7fe3ff}
+  #db .row .typ{font-family:ui-monospace,Menlo,monospace;font-size:18px;color:#8fb6e0}
+  #db .row .d{font-size:22px;color:#cfe0f5}
+  #db .row .d b{color:#37e6a3}
+  #db .sql{margin-top:16px;width:1500px;border-radius:14px;background:#050d1a;
+    border:1px solid rgba(120,180,255,.2);padding:22px 26px;opacity:0;transition:opacity .5s ease;
+    font-family:ui-monospace,Menlo,monospace;font-size:21px;line-height:1.65;color:#d7e6fa;white-space:pre}
+  #db .sql.on{opacity:1}
+  #db .sql .kw{color:#ff9ad1}
+  #db .sql .ty{color:#7fe3ff}
+  #db .sql .cm{color:#7c93b3}
+  #db .warn2{margin-top:18px;font-size:21px;color:#ffd9a0;letter-spacing:1px;opacity:0;transition:opacity .5s ease}
+  #db .warn2.on{opacity:1}
+
+  svg#wires{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:25;pointer-events:none}
+  svg#wires path{fill:none;stroke:url(#g1);stroke-width:3;stroke-dasharray:10 8;
+    animation:dash 1.1s linear infinite}
+  @keyframes dash{to{stroke-dashoffset:-36}}
+  .wlabel{font-size:15px;fill:#bff2ff;letter-spacing:1px;
+    paint-order:stroke;stroke:#04101f;stroke-width:5px;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="grid"></div>
+  <svg id="wires"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#7fe3ff"/><stop offset="1" stop-color="#37e6a3"/></linearGradient></defs></svg>
+
+  <div class="label fade on" id="labL">① 前端页面</div>
+  <div class="label fade" id="labR">② 后端代码 · web_demo.py</div>
+
+  <!-- 标题 -->
+  <div id="title" class="fade">
+    <div class="k">端 到 端 演 示</div>
+    <div class="h">最小可用的绑定页</div>
+    <div class="s">只用 Python 标准库 · 不装任何框架</div>
+  </div>
+
+  <!-- 前端页面 -->
+  <div id="page" class="fade">
+    <div class="bar"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#febc2e"></div>
+      <div class="dot" style="background:#28c840"></div>
+      <div class="url">http://127.0.0.1:8080/</div></div>
+    <div class="body">
+      <h2>minitotp 演示：后端绑定 + 校验</h2>
+
+      <div class="item" id="i1"><div class="k">① 密钥（存数据库，别丢）</div>
+        <div class="v" id="vSecret">JBSWY3DPEHPK3PXPJBSWY3DP</div></div>
+
+      <div class="item qr" id="i2"><div class="k">② 绑定 URI（转二维码给用户扫）</div>
+        <div class="v" id="vUri">otpauth://totp/MySite:user@example.com?secret=JB…&amp;issuer=MySite&amp;period=30&amp;digits=6&amp;algorithm=SHA1</div></div>
+
+      <div class="item qr" id="i3"><div class="qbox" id="qbox">
+        <svg id="qrsvg" viewBox="0 0 29 29" shape-rendering="crispEdges"></svg></div></div>
+
+      <div class="item" id="i4"><div class="k">③ 在验证器里输入当前 6 位动态码</div>
+        <form class="v" onsubmit="return false">
+          <input id="inp" placeholder="6 位数字" value="">
+          <button id="btn">校验</button>
+        </form>
+        <div id="result"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 代码 -->
+  <div id="code" class="fade">
+    <div class="bar"><span class="f">web_demo.py</span><span>· Python 标准库</span></div>
+    <div class="pane">
+      <div class="snip" id="sFull"><div class="scr" id="scr"><pre id="fullcode"></pre></div></div>
+      <div class="snip" id="sA">
+        <div class="ln" id="LA"><span class="no">15</span><span class="cd"># 演示用内存存储：生产中 secret 必须加密后写数据库</span></div>
+        <div class="ln" id="LB"><span class="no">16</span><span class="cd">STATE = {<span class="s">"secret"</span>: <span class="f">generate_secret</span>(), <span class="s">"last"</span>: <span class="s">""</span>}</span></div>
+      </div>
+      <div class="snip" id="sB">
+        <div class="cap">下面这三行，就是页面上三块内容的来源</div>
+        <div class="ln" id="LK1"><span class="no">16</span><span class="cd">STATE = {<span class="s">"secret"</span>: <span class="f">generate_secret</span>(), <span class="s">"last"</span>: <span class="s">""</span>}</span></div>
+        <div class="ln" id="LK2"><span class="no">37</span><span class="cd">        uri = <span class="f">build_otpauth_uri</span>(<span class="s">"MySite"</span>, <span class="s">"user@example.com"</span>, STATE[<span class="s">"secret"</span>])</span></div>
+        <div class="ln" id="LK3"><span class="no">41</span><span class="cd">        qr=<span class="f">generate_qr_svg</span>(uri),</span></div>
+      </div>
+      <div class="snip" id="sC">
+        <div class="ln"><span class="no">34</span><span class="cd"><span class="k">class</span> Handler(BaseHTTPRequestHandler):</span></div>
+        <div class="ln" id="LC1"><span class="no">48</span><span class="cd">    <span class="k">def</span> <span class="f">do_GET</span>(self):</span></div>
+        <div class="ln"><span class="no">49</span><span class="cd">        self._render()</span></div>
+        <div class="ln"><span class="no">50</span><span class="cd"></span></div>
+        <div class="ln" id="LC2"><span class="no">51</span><span class="cd">    <span class="k">def</span> <span class="f">do_POST</span>(self):</span></div>
+        <div class="ln"><span class="no">54</span><span class="cd">        code = (form.get(<span class="s">"code"</span>) <span class="k">or</span> [<span class="s">""</span>])[0].strip()</span></div>
+        <div class="ln" id="LC3"><span class="no">55</span><span class="cd">        ok = <span class="f">verify_code</span>(code, STATE[<span class="s">"secret"</span>])  <span class="c"># window=1</span></span></div>
+        <div class="ln"><span class="no">57</span><span class="cd">        self._render(<span class="s">'校验通过 ✓'</span> <span class="k">if</span> ok <span class="k">else</span> <span class="s">'校验失败 ✗'</span>)</span></div>
+      </div>
+      <div class="snip" id="sD">
+        <div class="ln"><span class="no">64</span><span class="cd"><span class="k">if</span> __name__ == <span class="s">"__main__"</span>:</span></div>
+        <div class="ln"><span class="no">65</span><span class="cd">    <span class="f">print</span>(<span class="s">"绑定页： http://127.0.0.1:8080/"</span>)</span></div>
+        <div class="ln" id="LD"><span class="no">66</span><span class="cd">    HTTPServer((<span class="s">"127.0.0.1"</span>, 8080), Handler).serve_forever()</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 终端 -->
+  <div id="term" class="fade">
+    <div><span class="p">$</span> python3 web_demo.py</div>
+    <div class="out" style="margin-top:10px" id="tout"></div>
+  </div>
+
+  <!-- 手机 -->
+  <div id="phone"><div class="scr">
+    <div class="t" id="phead">Mina令牌 · 已绑定</div>
+    <div class="code" id="pcode" style="transition:opacity .4s ease">482 751</div>
+    <div class="ring" id="pring"><i>30s</i></div>
+    <div class="t" style="font-size:13px">每 30 秒自动换一次</div>
+  </div></div>
+
+  <!-- Mina令牌 小程序码 -->
+  <div id="mina">
+    <div class="qrwrap"><img src="mina_qr.png" alt="Mina令牌 小程序码"></div>
+    <div class="txt">
+      <div class="n">Mina令牌</div>
+      <div class="d">微信扫码 · 打开小程序</div>
+      <div class="d2">扫码后自动识别 otpauth 绑定信息</div>
+    </div>
+  </div>
+
+  <!-- URI 放大 -->
+  <div id="urizoom">
+    <div class="t">三件事都写在绑定 URI 里</div>
+    <div class="u">
+      <div class="l1">otpauth://totp/MySite:user@example.com?</div>
+      <div class="l2"><span class="seg" id="u1">secret=JBSWY3DPEHPK3PXPJBSWY3DP</span>&amp;issuer=MySite&amp;</div>
+      <div class="l2"><span class="seg p" id="u2">period=30</span>&amp;<span class="seg p" id="u3">digits=6</span>&amp;<span class="seg p" id="u4">algorithm=SHA1</span></div>
+    </div>
+    <div class="tags"><span class="tag">两端同一个<b>密钥</b></span><span class="tag"><b>30 秒</b>时间片</span><span class="tag"><b>6</b> 位数字</span><span class="tag"><b>SHA1</b> 算法</span></div>
+    <div class="note">小程序和服务端算出的码能对上，就是因为这三项完全一致</div>
+  </div>
+
+  <!-- 不一致 -->
+  <div id="mismatch">
+    <div class="row"><span class="x">✗</span><span class="k">密钥不同</span><span class="d">两端算出的码永远不一样</span></div>
+    <div class="row"><span class="x">✗</span><span class="k">周期不同</span><span class="d">时间片对不齐，时对时错</span></div>
+    <div class="row"><span class="x">✗</span><span class="k">算法不同</span><span class="d">输出完全不同</span></div>
+    <div class="warn" style="width:1200px;margin:26px auto 0">少一个都可能对不上，而且不会报错，只会一直验证失败</div>
+  </div>
+
+  <!-- 真实项目：数据库三个字段 -->
+  <div id="db">
+    <div class="hd"><span class="tagx">最后一件事</span>接到真实项目：用户表加三个字段</div>
+    <div class="sub">演示里的 STATE 是内存字典，进程一重启密钥就没了</div>
+    <div class="rows">
+      <div class="row" id="f1"><span class="idx">01</span><span class="fld">totp_secret</span><span class="typ">VARCHAR(32)</span><span class="d">密钥，就是 <b>generate_secret()</b> 的返回值</span></div>
+      <div class="row" id="f2"><span class="idx">02</span><span class="fld">totp_enabled</span><span class="typ">TINYINT(1)</span><span class="d">有没有绑定成功，默认 0，<b>验证通过一次</b>才置 1</span></div>
+      <div class="row" id="f3"><span class="idx">03</span><span class="fld">totp_last_step</span><span class="typ">BIGINT</span><span class="d">上次通过的时间步，同一个码只认一次（<b>防重放</b>）</span></div>
+    </div>
+    <div class="sql" id="dbSql"><span class="kw">ALTER TABLE</span> users
+  <span class="kw">ADD COLUMN</span> totp_secret    <span class="ty">VARCHAR(32)</span>   <span class="cm">-- ① 密钥（等同账号最高凭证，别写进代码）</span>
+  <span class="kw">ADD COLUMN</span> totp_enabled   <span class="ty">TINYINT(1)</span>  <span class="cm">-- ② 未绑定 0 / 已绑定 1</span>
+  <span class="kw">ADD COLUMN</span> totp_last_step <span class="ty">BIGINT</span>      <span class="cm">-- ③ 已用时间步，防重放</span></div>
+    <div class="warn2" id="dbWarn">三条 ALTER TABLE，加这三列就够</div>
+  </div>
+</div>
+
+<script>
+const Q = new URLSearchParams(location.search);
+const FORCE = Q.has('t') ? parseFloat(Q.get('t')) : null;
+const HOLD  = Q.has('hold') ? parseFloat(Q.get('hold')) : 0;
+const FROM  = Q.has('from') ? parseFloat(Q.get('from')) : 0;   // 从指定时刻开始播（用于分轨补录尾部）
+if (Q.get('flat') === '1') document.getElementById('stage').style.transform = 'none';
+if (FORCE !== null){ const s=document.createElement('style'); s.textContent='*{transition:none !important;animation:none !important}'; document.head.appendChild(s); }
+
+// ── 二维码图形（示意，非真实可扫）——
+// 说明：这里只是视觉占位，真正的二维码由后端 generate_qr_svg 生成
+(function(){
+  const svg=document.getElementById('qrsvg'); const N=29; let seed=20240815;
+  const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff; return seed/0x7fffffff;};
+  let cells='';
+  const finder=(ox,oy)=>{for(let y=0;y<7;y++)for(let x=0;x<7;x++){
+    const edge=(x===0||x===6||y===0||y===6), core=(x>=2&&x<=4&&y>=2&&y<=4);
+    if(edge||core) cells+=`<rect x="${ox+x}" y="${oy+y}" width="1" height="1"/>`;}};
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const inFind=(x<8&&y<8)||(x>N-9&&y<8)||(x<8&&y>N-9);
+    if(!inFind && rnd()>0.52) cells+=`<rect x="${x}" y="${y}" width="1" height="1"/>`;
+  }
+  finder(0,0); finder(N-7,0); finder(0,N-7);
+  svg.innerHTML=`<g fill="#0b1420">${cells}</g>`;
+})();
+
+const FULL = ["\"\"\"minitotp 端到端示例（Web）—— 只用 Python 标准库，无任何 Web 框架。", "", "流程：", "  1. 打开 http://127.0.0.1:8080/       → 后端生成密钥，页面显示 otpauth URI（手机扫码绑定）", "  2. 手机验证器（或微信小程序「Mina令牌」）扫码后显示 6 位动态码", "  3. 页面下方输入这 6 位码提交           → 后端 verify_code 校验", "", "运行：python3 web_demo.py   （需先 pip install minitotp）", "\"\"\"", "from http.server import BaseHTTPRequestHandler, HTTPServer", "from urllib.parse import parse_qs", "", "from minitotp import build_otpauth_uri, generate_qr_svg, generate_secret, verify_code", "", "# 演示用内存存储：生产中 secret 必须加密后写数据库（见 README「安全约束」）", "STATE = {\"secret\": generate_secret(), \"last\": \"\"}", "", "PAGE = \"\"\"<!doctype html><meta charset=\"utf-8\">", "<title>minitotp 演示</title>", "<style>body{{font-family:-apple-system,\"PingFang SC\",sans-serif;max-width:640px;margin:40px auto;padding:0 16px;line-height:1.7}}", "code{{background:#f4f4f5;padding:2px 6px;border-radius:4px;word-break:break-all}}", ".ok{{color:#16a34a}}.bad{{color:#dc2626}}</style>", "<h2>minitotp 演示：后端绑定 + 校验</h2>", "<p><b>① 密钥（存数据库，别丢）</b><br><code>{secret}</code></p>", "<p><b>② 绑定 URI（转二维码给用户扫）</b><br><code>{uri}</code></p>", "<p>{qr}</p>", "<p><b>③ 在验证器里输入当前 6 位动态码</b></p>", "<form method=\"post\" action=\"/verify\">", "  <input name=\"code\" placeholder=\"6 位数字\" autofocus>", "  <button type=\"submit\">校验</button>", "</form>", "<p>{result}</p>\"\"\"", "", "", "class Handler(BaseHTTPRequestHandler):", "    def _render(self, result=\"\"):", "        uri = build_otpauth_uri(\"MySite\", \"user@example.com\", STATE[\"secret\"])", "        body = PAGE.format(", "            secret=STATE[\"secret\"],      # ① 密钥：generate_secret() 产出，存库别丢", "            uri=uri,                     # ② 绑定链接：build_otpauth_uri() 拼出来的 otpauth://", "            qr=generate_qr_svg(uri),     # ③ 二维码：同一个 uri 交给 generate_qr_svg() 出 SVG", "            result=result,", "        )", "        data = body.encode(\"utf-8\")", "        self.send_response(200)", "        self.send_header(\"Content-Type\", \"text/html; charset=utf-8\")", "        self.send_header(\"Content-Length\", str(len(data)))", "        self.end_headers()", "        self.wfile.write(data)", "", "    def do_GET(self):", "        self._render()", "", "    def do_POST(self):", "        length = int(self.headers.get(\"Content-Length\", 0))", "        form = parse_qs(self.rfile.read(length).decode(\"utf-8\"))", "        code = (form.get(\"code\") or [\"\"])[0].strip()", "        ok = verify_code(code, STATE[\"secret\"])      # window=1：容错 ±30 秒", "        STATE[\"last\"] = code", "        self._render(f'<span class=\"{\"ok\" if ok else \"bad\"}\">'", "                     f'{\"校验通过 ✓\" if ok else \"校验失败 ✗\"}（输入：{code}）</span>')", "", "    def log_message(self, fmt, *args):                # 终端里安静一点", "        print(\"  %s\" % (fmt % args))", "", "", "if __name__ == \"__main__\":", "    print(\"绑定页： http://127.0.0.1:8080/\")", "    HTTPServer((\"127.0.0.1\", 8080), Handler).serve_forever()"];
+// 全文渲染（带行号与简易着色：字符串 / 注释 / 关键字 / 函数调用一次扫描）
+(function(){
+  const esc = t => t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const RE = /("[^"]*")|(#[^"]*$)|\b(def|class|if|else|return|import|from|for|in|or|not|True|False|None)\b|([A-Za-z_][\w.]*\()/g;
+  function hl(line){
+    let out='', last=0, m;
+    RE.lastIndex = 0;
+    while((m = RE.exec(line))){
+      out += esc(line.slice(last, m.index));
+      if(m[1])      out += '<span class="st">'+esc(m[1])+'</span>';
+      else if(m[2]) out += '<span class="c">'+esc(m[2])+'</span>';
+      else if(m[3]) out += '<span class="k">'+esc(m[3])+'</span>';
+      else          out += '<span class="fn">'+esc(m[4])+'</span>';
+      last = m.index + m[0].length;
+    }
+    return out + esc(line.slice(last));
+  }
+  document.getElementById('fullcode').innerHTML =
+    FULL.map((ln,i)=> String(i+1).padStart(2,' ') + '  ' + hl(ln)).join('\n');
+})();
+const el = id => document.getElementById(id);
+const E = {title:el('title'),labL:el('labL'),labR:el('labR'),page:el('page'),code:el('code'),
+  term:el('term'),phone:el('phone'),urizoom:el('urizoom'),mismatch:el('mismatch'),db:el('db'),
+  sA:el('sA'),sB:el('sB'),sC:el('sC'),sD:el('sD'),sFull:el('sFull')};
+
+// ── 时间轴（按 S4 v4 旁白 152.28s 的段落停顿对齐）──
+const T = {
+  titleEnd: 3.03,
+  pageOn: 3.03, item1: 13.0, item2: 15.6, item3: 18.6, formOn: 20.8,
+  codeOn: 23.93,
+  codeA: 27.0, codeB: 30.6,                       // sA：内存字典（密钥）
+  fullA: 39.44, fullB: 52.5,                      // 全文速览
+  scrollA: 43.2, scrollB: 52.4,
+  sB0: 52.55, sB1: 71.48,                         // 三行 ↔ 页面三块
+  sC0: 71.48, sC1: 84.96,                         // GET / POST 校验
+  sD0: 84.96, sD1: 89.68,                         // 启动
+  termOn: 89.68, termOut: 91.4, termOff: 95.1,
+  warm1: 95.2, warm2: 96.5, warm3: 97.8, warm4: 99.1,
+  phoneOn: 101.69, phoneOff: 125.0, scanAt: 107.6,
+  typeOk: 113.9, submitOk: 116.9, okShow: 117.5,
+  typeBad: 120.8, badShow: 122.4,
+  uriZoom: 125.4, uri3: 138.5,
+  mismatchOn: 146.2,
+  // ── 追加段「真实项目：数据库三个字段」（旁白 S4_db 30.44s，接在 152.28s 之后，间隔 0.7s）──
+  dbOn: 152.95,          // 卡片出现
+  dbRows: 160.5,         // “用户表加三个字段就够”时露出三行骨架
+  dbF1: 163.78,          // 段内 10.80s：totp_secret
+  dbF2: 167.96,          // 段内 14.98s：totp_enabled
+  dbF3: 174.06,          // 段内 21.08s：totp_last_step
+  dbSql: 181.38,         // 段内 28.40s：三条 ALTER TABLE
+  end: 183.42            // 全片终点 = 152.279 + 0.7 + 30.441
+};
+
+// 连线：{from:前端元素, to:代码行, t0,t1, label}
+const WIRES = [
+  {from:'i1', to:'LK1', t0:57.9, t1:71.4, label:'generate_secret() → 密钥'},
+  {from:'i2', to:'LK2', t0:60.7, t1:71.4, label:'build_otpauth_uri() → 绑定链接'},
+  {from:'i3', to:'LK3', t0:64.8, t1:71.4, label:'generate_qr_svg(uri) → 二维码'},
+  {from:'i4', to:'LC3', t0:71.6, t1:84.9, label:'verify_code() 校验'}
+];
+
+let curSnip='';
+function showSnip(name){
+  if(curSnip===name) return;
+  curSnip=name;
+  for(const k of ['sA','sB','sC','sD','sFull']) E[k].classList.toggle('on', k===name);
+  // 代码面板按片段需要同步“可见性”
+  E.code.classList.toggle('on', name!=='');
+}
+const HL = {LB:0,LC1:0,LC2:0,LC3:0};
+function hl(id,on){ if(!id) return; const n=el(id); if(n) n.classList.toggle('hl',!!on); }
+
+function setText(id, txt){ const n=el(id); if(n && n.textContent!==txt) n.textContent=txt; }
+
+function apply(t){
+  // 标题卡
+  E.title.classList.toggle('on', t < T.titleEnd);
+
+  // ── 前端页面 ──
+  E.page.classList.toggle('on', t >= T.pageOn);
+  E.labL.classList.toggle('on', t >= T.pageOn);
+  [['i1',T.item1],['i2',T.item2],['i3',T.item3],['i4',T.formOn]]
+    .forEach(([id,tt])=>el(id).classList.toggle('on', t>=tt));
+
+  // ── 代码面板 / 片段切换 ──
+  E.labR.classList.toggle('on', t >= T.codeOn && t < T.phoneOff);
+  let snip='';
+  if(t>=T.codeA && t<T.codeB) snip='sA';            // 内存字典（密钥）
+  else if(t>=T.codeB && t<T.fullA) snip='sC';       // GET / POST
+  else if(t>=T.fullA && t<T.fullB) snip='sFull';    // 全文速览
+  else if(t>=T.sB0  && t<T.sB1)  snip='sB';         // 三行 ↔ 页面三块
+  else if(t>=T.sC0  && t<T.sC1)  snip='sC';          // 请求处理器
+  else if(t>=T.sD0  && t<T.sD1)  snip='sD';          // 启动
+  showSnip(snip);
+
+  // ── 终端：把服务跑起来 ──
+  E.term.classList.toggle('on', t>=T.termOn && t<T.termOff);
+  setText('tout', (t>=T.termOut && t<T.termOff) ? '绑定页： http://127.0.0.1:8080/' : '');
+
+  // ── 手机（Mina令牌）──
+  E.phone.classList.toggle('on', t>=T.phoneOn && t<T.phoneOff);
+  el('mina').classList.toggle('on', t>=T.phoneOn && t<T.phoneOff);
+  if(t>=T.phoneOn){
+    const scanned = t >= T.scanAt;
+    setText('phead', scanned ? 'Mina令牌 · 已绑定' : '扫码绑定中…');
+    el('pcode').style.opacity = scanned ? '1' : '0';
+    el('pring').style.opacity = scanned ? '1' : '0';
+    const r = 1 - ((t-T.scanAt)%30)/30;                        // 剩余比例
+    el('pring').style.setProperty('--p', (Math.max(0,r)*100).toFixed(1)+'%');
+    const ri=el('pring').querySelector('i');
+    if(ri) ri.textContent = Math.max(1,Math.ceil(30*Math.max(0,r)))+'s';
+  }
+
+  // ── 输入 & 结果 ──
+  if(t>=T.typeOk && t<T.typeBad){
+    const n = Math.min(6, Math.floor((t-T.typeOk)*3.4));
+    el('inp').value = '482751'.slice(0, Math.max(0,n));
+  } else if(t>=T.typeBad){
+    el('inp').value = '135790';
+  } else {
+    el('inp').value='';
+  }
+  const res = el('result');
+  if(t>=T.okShow && t<T.typeBad){ res.textContent='校验通过 ✓（输入：482751）'; res.className='ok'; }
+  else if(t>=T.badShow){ res.textContent='校验失败 ✗（输入：135790）'; res.className='bad'; }
+  else { res.textContent=''; res.className=''; }
+
+  // ── 全文速览滚动（匀速到底）──
+  if(t>=T.fullA && t<T.fullB){
+    const sc=el('scr'), h=el('fullcode').offsetHeight, box=756-30;
+    const k=Math.max(0,Math.min(1,(t-T.scrollA)/(T.scrollB-T.scrollA)));
+    sc.style.transform='translateY('+(-Math.max(0,h-box)*k)+'px)';
+  }
+
+  // ── 代码行高亮 ──
+  hl('LA',  t>=T.codeA && t<T.codeB);
+  hl('LB',  t>=T.codeA && t<T.codeB);
+  hl('LK1', t>=T.sB0 && t<60.7);
+  hl('LK2', t>=60.7 && t<64.8);
+  hl('LK3', t>=64.8 && t<T.sB1);
+  hl('LC1', (t>=T.codeB && t<T.fullA) || (t>=T.sC0 && t<76.0));
+  hl('LC2', t>=76.0 && t<T.sC1);
+  hl('LC3', t>=76.0 && t<T.sC1);
+  hl('LD',  t>=T.sD0 && t<T.sD1);
+
+  // ── 页面三块的“对号入座”高亮 ──
+  // 讲三行代码时逐块点亮；服务跑起来、看到页面时再依次复述一遍
+  el('i1').classList.toggle('hot', (t>=57.6 && t<60.7) || (t>=T.warm1 && t<T.warm2));
+  el('i2').classList.toggle('hot', (t>=60.7 && t<64.8) || (t>=T.warm2 && t<T.warm3));
+  el('i3').classList.toggle('hot', (t>=64.8 && t<68.5) || (t>=T.warm3 && t<T.warm4));
+  el('i4').classList.toggle('hot', (t>=T.warm4 && t<T.termOn+9.6) || (t>=T.submitOk && t<T.badShow));
+
+  // ── 页面/代码面板在讲手机、URI 时让位 ──
+  E.code.classList.toggle('dimmed', t>=T.phoneOn);
+  E.page.classList.toggle('dimmed', t>=T.uriZoom);
+
+  // ── URI 放大 / 参数 / 不一致 ──
+  E.urizoom.classList.toggle('on', t>=T.uriZoom && t<T.mismatchOn);
+  E.mismatch.classList.toggle('on', t>=T.mismatchOn && t<T.dbOn);
+  // ── 数据库三字段 ──
+  E.db.classList.toggle('on', t>=T.dbOn);
+  const rowsOn = t>=T.dbRows;
+  E.db.classList.toggle('sk', rowsOn);
+  el('f1').classList.toggle('on', t>=T.dbF1);
+  el('f2').classList.toggle('on', t>=T.dbF2);
+  el('f3').classList.toggle('on', t>=T.dbF3);
+  if(!rowsOn){ ['f1','f2','f3'].forEach(id=>el(id).classList.remove('on')); }
+  el('dbSql').classList.toggle('on', t>=T.dbSql);
+  el('dbWarn').classList.toggle('on', t>=T.dbSql+0.3);
+  ['u1','u2','u3','u4'].forEach((id,i)=>{
+    const on = t >= (i===0 ? T.uriZoom : T.uri3);
+    const node=el(id);
+    node.style.outline = on ? '2px solid rgba(127,227,255,.9)' : 'none';
+    node.style.outlineOffset = '3px';
+    node.style.background = on
+      ? (i===0?'rgba(79,209,255,.34)':'rgba(55,230,163,.34)')
+      : (i===0?'rgba(79,209,255,.16)':'rgba(55,230,163,.16)');
+  });
+
+  drawWires(t);
+}
+
+// ── 连线 ──
+const svgns='http://www.w3.org/2000/svg';
+let wireNodes={};
+function drawWires(t){
+  const svg=el('wires');
+  // 仅在代码面板可见时画
+  const codeVisible = E.code.classList.contains('on');
+  WIRES.forEach((w,i)=>{
+    const active = codeVisible && t>=w.t0 && t<w.t1;
+    let g = wireNodes[i];
+    if(!g){
+      g = document.createElementNS(svgns,'g');
+      g.innerHTML=`<path d=""/><text class="wlabel" x="0" y="0"></text>`;
+      svg.appendChild(g); wireNodes[i]=g;
+    }
+    g.style.display = active? '' : 'none';
+    if(!active) return;
+    const a=el(w.from), b=el(w.to);
+    if(!a||!b) return;
+    const ra=a.getBoundingClientRect(), rb=b.getBoundingClientRect();
+    const st=getComputedStyle(el('stage'));
+    const sc = parseFloat(st.transform.replace(/[^0-9.]/g,'')) || 1;
+    const sr=el('stage').getBoundingClientRect();
+    const ax=(ra.left+ra.width - sr.left)/sc, ay=(ra.top+ra.height/2 - sr.top)/sc;
+    const bx=(rb.left - sr.left)/sc,      by=(rb.top+rb.height/2 - sr.top)/sc;
+    const mx=(ax+bx)/2;
+    const d=`M ${ax} ${ay} C ${mx} ${ay}, ${mx} ${by}, ${bx} ${by}`;
+    g.querySelector('path').setAttribute('d',d);
+    const tx=g.querySelector('text');
+    const lx = ax + (bx-ax)*0.55, ly = ay + (by-ay)*0.55;
+    tx.setAttribute('x', lx-40); tx.setAttribute('y', ly-12);
+    tx.textContent = w.label;
+  });
+}
+
+function tick(){
+  const t = (performance.now()-T0)/1000;
+  apply(t);
+  requestAnimationFrame(tick);
+}
+const T0 = performance.now() - ((FORCE!==null? FORCE : (FROM-HOLD))*1000);
+apply(FORCE!==null?FORCE:0);
+tick();
+</script>
+</body>
+</html>
