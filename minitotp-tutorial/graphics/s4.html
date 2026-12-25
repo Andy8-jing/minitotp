@@ -329,12 +329,12 @@
     <div class="hd"><span class="tagx">最后一件事</span>接到真实项目：用户表加三个字段</div>
     <div class="sub">演示里的 STATE 是内存字典，进程一重启密钥就没了</div>
     <div class="rows">
-      <div class="row" id="f1"><span class="idx">01</span><span class="fld">totp_secret</span><span class="typ">VARCHAR(32)</span><span class="d">密钥，就是 <b>generate_secret()</b> 的返回值</span></div>
+      <div class="row" id="f1"><span class="idx">01</span><span class="fld">totp_secret</span><span class="typ">VARCHAR(128)</span><span class="d">密钥（32 位 base32，<b>加密后存</b>），来自 <b>generate_secret()</b></span></div>
       <div class="row" id="f2"><span class="idx">02</span><span class="fld">totp_enabled</span><span class="typ">TINYINT(1)</span><span class="d">有没有绑定成功，默认 0，<b>验证通过一次</b>才置 1</span></div>
       <div class="row" id="f3"><span class="idx">03</span><span class="fld">totp_last_step</span><span class="typ">BIGINT</span><span class="d">上次通过的时间步，同一个码只认一次（<b>防重放</b>）</span></div>
     </div>
     <div class="sql" id="dbSql"><span class="kw">ALTER TABLE</span> users
-  <span class="kw">ADD COLUMN</span> totp_secret    <span class="ty">VARCHAR(32)</span>   <span class="cm">-- ① 密钥（等同账号最高凭证，别写进代码）</span>
+  <span class="kw">ADD COLUMN</span> totp_secret    <span class="ty">VARCHAR(128)</span>  <span class="cm">-- ① 密钥：32 位 base32，加密后存，别写进代码</span>
   <span class="kw">ADD COLUMN</span> totp_enabled   <span class="ty">TINYINT(1)</span>  <span class="cm">-- ② 未绑定 0 / 已绑定 1</span>
   <span class="kw">ADD COLUMN</span> totp_last_step <span class="ty">BIGINT</span>      <span class="cm">-- ③ 已用时间步，防重放</span></div>
     <div class="warn2" id="dbWarn">三条 ALTER TABLE，加这三列就够</div>
@@ -589,9 +589,11 @@ function tick(){
   apply(t);
   requestAnimationFrame(tick);
 }
+// ?frozen=1&t=xx.xx：定格在该时刻，不随时间推进（headless 截图用，避免虚拟时钟把画面推走）
 const T0 = performance.now() - ((FORCE!==null? FORCE : (FROM-HOLD))*1000);
 apply(FORCE!==null?FORCE:0);
-tick();
+if(Q.get('frozen')==='1' && FORCE!==null){ apply(FORCE); }   // 定格，不启动 tick
+else { tick(); }
 </script>
 </body>
 </html>
