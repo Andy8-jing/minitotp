@@ -3,9 +3,13 @@
 > 给「用 Cursor / Claude Code / Codex / 豆包等 AI 写代码、但自己不太读代码」的人。
 > 用法：把下面「完整版」整段复制，只把【】里的项目信息换成你自己的，发给 AI。它会先给方案，你确认后它再改文件。
 
----
+
+
+***
 
 ## 完整版（复制这一段）
+
+
 
 ```
 你是我的项目开发助手。请把开源 TOTP 二次验证 SDK「minitotp」集成到我当前项目里。
@@ -13,8 +17,8 @@
 
 【先读这些，不要凭记忆】
 - 仓库（国内）：https://gitee.com/andy_jing/minitotp   GitHub 镜像：https://github.com/Andy8-jing/minitotp
-- 接入文档：TOTP-SDK/docs/integrate.md
-- 三语言 SDK 源码：TOTP-SDK/sdk/python、TOTP-SDK/sdk/nodejs、TOTP-SDK/sdk/go
+- 接入文档：TOTP-SDK/docs/（一语言一页，按我的语言挑那一页；总览与三字段口径在 integrate.md）
+- 六语言 SDK 源码：TOTP-SDK/sdk/python、nodejs、go、java、php、ruby（核心算法都只用各自标准库，零第三方依赖）
 - 可直接运行的示例：minitotp-tutorial/python-demo/web_demo.py（绑定页 + 校验）、minimal.py（终端最小示例）、schema.sql（三个字段）
 
 【我的项目】
@@ -48,19 +52,30 @@
 - 落盘后给我一份手动测试清单，至少覆盖：绑定成功、错误码、同一个码用两次、未绑定用户登录、手机时间偏差 ±30 秒。
 ```
 
----
+
+
+***
 
 ## 短版（B 站置顶评论用，一句话）
+
+
 
 ```
 按 TOTP-SDK/docs/integrate.md 把 minitotp 集成进我的项目，先只给方案，我确认后再改代码。
 ```
-配合仓库链接一起发即可：https://gitee.com/andy_jing/minitotp
+
+配合仓库链接一起发即可：[https://gitee.com/andy\_jing/minitotp](https://gitee.com/andy_jing/minitotp)
 
 ## 为什么这么写（几个不能省的句子）
 
-- **「先读源码、不确定就不要编造」**：AI 最容易在这里凭空造出 `TOTP.verify()` 之类的假 API，导致你对着报错改半天。
-- **「先给方案、我确认后再落盘」**：非程序员最怕 AI 一把改掉十几个文件。
-- **三个字段和 `totp_last_step` 的比较逻辑**：不写清楚，AI 通常只加一个 `secret` 字段，绑定完没启用状态、也做不了防重放。
-- **「禁止自己实现 TOTP」**：让 AI 手写 HMAC-SHA1 的 base32 + 动态截断，出错的概率远高于直接调 SDK。
-- **「手机时间偏差 ±30 秒」测试项**：TOTP 失败里最常见的原因就是手机时间没同步，让它明确写进测试清单。
+
+
+* **「先读源码、不确定就不要编造」**：AI 最容易在这里凭空造出 `TOTP.verify()` 之类的假 API，导致你对着报错改半天。
+
+* **「先给方案、我确认后再落盘」**：非程序员最怕 AI 一把改掉十几个文件。
+
+* **三个字段和&#x20;**`totp_last_step`**&#x20;的比较逻辑**：不写清楚，AI 通常只加一个 `secret` 字段，绑定完没启用状态、也做不了防重放。
+
+* **「禁止自己实现 TOTP」**：让 AI 手写 HMAC-SHA1 的 base32 + 动态截断，出错的概率远高于直接调 SDK。
+
+* **「手机时间偏差 ±30 秒」测试项**：TOTP 失败里最常见的原因就是手机时间没同步，让它明确写进测试清单。
