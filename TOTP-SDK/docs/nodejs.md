@@ -119,5 +119,6 @@ async function checkLogin(user, inputCode) {
 
 - 版本：**0.2.1**（npm 未上线，本地/tgz 安装）
 - 源码：`TOTP-SDK/sdk/nodejs/`（`minitotp.js` 98 行 + `base32.js` 39 行）
+- 自检：`cd TOTP-SDK/sdk/nodejs && node check-vectors.js`（读 `sdk/test-vectors.json`）
 - 仓库：[GitHub](https://github.com/Andy8-jing/minitotp) ｜ 国内镜像 [Gitee](https://gitee.com/andy_jing/minitotp)
 - 问题反馈：[Issues](https://github.com/Andy8-jing/minitotp/issues)

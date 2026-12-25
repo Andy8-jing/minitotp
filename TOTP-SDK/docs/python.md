@@ -119,5 +119,6 @@ def check_login(user, input_code):
 
 - 版本：**0.2.1**（PyPI：`pip install minitotp`）
 - 源码：`TOTP-SDK/sdk/python/`（核心 `core.py` 68 行，`base32.py` 自实现）
+- 自检：`cd TOTP-SDK/sdk && PYTHONPATH=python python3 check-vectors.py`（读 `sdk/test-vectors.json`）
 - 仓库：[GitHub](https://github.com/Andy8-jing/minitotp) ｜ 国内镜像 [Gitee](https://gitee.com/andy_jing/minitotp)
 - 问题反馈：[Issues](https://github.com/Andy8-jing/minitotp/issues)

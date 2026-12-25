@@ -1,7 +1,7 @@
 # minitotp · Ruby 接入说明
 
 > 标准 TOTP（RFC 6238），**只用 Ruby 标准库**（`openssl`、`securerandom`），零运行时依赖。
-> 版本 **0.3.0**｜Requires Ruby ≥ 2.6（实测 2.6.10 通过全部 39 项测试向量）
+> 版本 **0.3.0**｜Requires Ruby ≥ 2.6（实测 2.6.10 通过全部 42 项测试向量）
 > 状态：**代码已完成并通过共用测试向量**，gem 尚未发布到 RubyGems（见第 1 节装法）。
 > 字段口径、绑定三态、防重放 → 看 [integrate.md](integrate.md)，本文只讲 Ruby 怎么用。
 
@@ -59,7 +59,7 @@ gem "minitotp", path: "/path/to/minitotp/TOTP-SDK/sdk/ruby"
 ruby -Ilib your_script.rb
 ```
 
-自检（跑共用测试向量 39 项）：
+自检（跑共用测试向量 42 项）：
 
 ```bash
 cd TOTP-SDK/sdk/ruby && ruby -Ilib test/test_minitotp.rb
@@ -129,6 +129,6 @@ end
 
 - 版本：**0.3.0**（gem 未发布；源码 `TOTP-SDK/sdk/ruby/`）
 - 文件：`lib/minitotp.rb`（约 80 行）、`minitotp.gemspec`、`test/test_minitotp.rb`
-- 测试：读 `TOTP-SDK/sdk/test-vectors.json`（与 Python / Go / Node 同一份基准），39 项全过
+- 测试：读 `TOTP-SDK/sdk/test-vectors.json`（与 Python / Go / Node 同一份基准），42 项全过
 - 仓库：[GitHub](https://github.com/Andy8-jing/minitotp) ｜ 国内镜像 [Gitee](https://gitee.com/andy_jing/minitotp)
 - 问题反馈：[Issues](https://github.com/Andy8-jing/minitotp/issues)

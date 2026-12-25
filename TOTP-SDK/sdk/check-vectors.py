@@ -68,5 +68,9 @@ check("uri 带 secret", "secret=" + S in uri, True)
 check("uri 带 issuer/period/digits/algorithm",
       all(k in uri for k in ("issuer=MySite", "period=30", "digits=6", "algorithm=SHA1")), True)
 
+# ⑦ otpauth URI 逐字节一致（含空格、加号、中文——各语言转义口径必须相同）
+for c in VEC.get("uri_cases", []):
+    check('uri %s:%s' % (c["issuer"], c["account"]), build_otpauth_uri(c["issuer"], c["account"], S), c["uri"])
+
 print("\n%s" % ("✅ %d 项全部通过" % total if fail == 0 else "❌ %d/%d 项失败" % (fail, total)))
 sys.exit(1 if fail else 0)

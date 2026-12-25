@@ -89,7 +89,7 @@ Go 特有的三个注意点：
 
 1. **没有默认值**：`period`、`digits`、`window` 都必须显式传 `30, 6, 1`，传 0 会被当成"用默认"处理（`period<=0 → 30`、`digits<=0 → 6`），但 `window=0` 是真的不容错。
 2. **`ts=0` 是"当前时间"**，不是 1970 年（早期版本按字面当 1970，导致 `CalcTOTP(s, 0, …)` 永远验不过且不报错，已在 0.2.1 修正）。
-3. **URI 不做 URL 转义**：`account` 里若有 `+`、`%`、`#`、`/` 这类字符，请先 `url.PathEscape(account)` 再传进去，否则验证器可能解析错。（Python / Node 版内部已经转义。）
+3. **URI 已按 RFC3986 自动转义**（0.3.0 起，0.2.x 不转义）：`issuer` / `account` 里的空格、`+`、`@`、中文都会转成 `%XX`，与 Python / Node / Ruby 输出逐字节一致，不用自己 `PathEscape`。若你在 0.2.x 时代自己转义过一遍，升级后要**去掉手写的转义**，否则会二次转义（`%` 变 `%25`）。
 
 ## 4. 落库怎么存（Go 差异部分）
 
@@ -124,12 +124,13 @@ func CheckLogin(u *User, inputCode string) (bool, error) {
 | `cannot find module .../TOTP-SDK/sdk/go` | 忘了带 tag，或 GOPROXY 拦了 | 加 `@v0.2.1`；配 `GOPROXY=https://goproxy.cn,direct` |
 | `CalcTOTP` 返回 `illegal base32 data` | 密钥里有 `-`、空格、中文 | 密钥只能用 `A-Z 2-7`；从库里读出来后先 `strings.TrimSpace` |
 | 用户输的码永远不对 | 传了毫秒（`UnixNano`/`UnixMilli`） | 用 `time.Now().Unix()`（秒） |
-| 验证器扫出来的账号名乱码 | `account` 含特殊字符没转义 | `url.PathEscape(account)` |
+| 验证器扫出来的账号名乱码、或出现 `%2520` 这类双重转义 | 0.2.x 没转义；或升级到 0.3.0 后还留着手写的 `url.PathEscape` | 直接用 `BuildOtpauthUri`，不要自己转义 |
 | `window=0` 偶发失败 | 关掉了容错，用户手慢就过期 | 用 `1` |
 
 ## 6. 版本与仓库
 
-- 版本：**v0.2.1**（tag `TOTP-SDK/sdk/go/v0.2.1`，子目录模块，所以 tag 带前缀）
+- 版本：**v0.2.1**（tag `TOTP-SDK/sdk/go/v0.2.1`，子目录模块，所以 tag 带前缀）；工作区已含 0.3.0 的 URI 转义修正，未打 tag
+- 自检：`cd TOTP-SDK/sdk/go && go test ./...`（读 `sdk/test-vectors.json`，与其它语言同一份基准）
 - 源码：`TOTP-SDK/sdk/go/`（`minitotp.go` 95 行）
 - 仓库：[GitHub](https://github.com/Andy8-jing/minitotp) ｜ 国内镜像 [Gitee](https://gitee.com/andy_jing/minitotp)
 - 问题反馈：[Issues](https://github.com/Andy8-jing/minitotp/issues)

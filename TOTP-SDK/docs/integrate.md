@@ -110,3 +110,9 @@ user.totp_last_step = step           # 校验通过后立刻落库
 - **本节之前的内容（三字段、三态、防重放、安全建议）只在这页写一次。**
 - 各语言页只写：安装、最小示例、五个函数、本语言差异、本语言坑。
 - 改字段口径时改这一页 + 所有语言页里的 SQL 片段，别只改一处。
+- **算法口径的基准是 `sdk/test-vectors.json`（唯一标准），不写在文档里**：任何语言的实现都必须跑同一份向量（42 项：RFC6238 六组、base32 编解码、密钥长度、校验窗口、`uri_cases` 逐字节一致）。改算法或加语言时先改向量，再让各语言 adapter 全绿。
+  - Python：`cd sdk && PYTHONPATH=python python3 check-vectors.py`
+  - Node：`cd sdk/nodejs && node check-vectors.js`
+  - Go：`cd sdk/go && go test ./...`
+  - Ruby：`cd sdk/ruby && ruby -Ilib test/test_minitotp.rb`
+- `uri_cases` 要求**各语言输出逐字节一致**（空格→`%20` 而不是 `+`，中文按 UTF-8 逐字节转义），否则同一账号在不同语言站点扫出来的结果会不同。

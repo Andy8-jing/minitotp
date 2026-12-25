@@ -24,12 +24,33 @@ func GenerateSecret(bits int) (string, error) {
 	return base32.StdEncoding.WithPadding(base32.NoPadding).EncodeToString(buf), nil
 }
 
-// BuildOtpauthUri 构造 otpauth://totp URI。
+// BuildOtpauthUri 构造 otpauth://totp URI（issuer / account 按 RFC3986 百分号转义，
+// 与 Python / Node / Ruby 版输出逐字节一致；0.3.0 起转义，0.2.x 不转义）。
 func BuildOtpauthUri(issuer, account, secret string, period, digits int) string {
 	return fmt.Sprintf(
 		"otpauth://totp/%s:%s?secret=%s&issuer=%s&period=%d&digits=%d&algorithm=SHA1",
-		issuer, account, secret, issuer, period, digits,
+		pctEscape(issuer), pctEscape(account), secret, pctEscape(issuer), period, digits,
 	)
+}
+
+// pctEscape 按 RFC3986 转义：unreserved（A-Za-z0-9-._~）以外的字节写 %XX（大写）。
+// 不用 url.QueryEscape：它把空格转成 "+"，扫码方不按表单解码，验证器会解析错。
+func pctEscape(s string) string {
+	const hex = "0123456789ABCDEF"
+	var b strings.Builder
+	b.Grow(len(s))
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		if ('A' <= c && c <= 'Z') || ('a' <= c && c <= 'z') || ('0' <= c && c <= '9') ||
+			c == '-' || c == '.' || c == '_' || c == '~' {
+			b.WriteByte(c)
+			continue
+		}
+		b.WriteByte('%')
+		b.WriteByte(hex[c>>4])
+		b.WriteByte(hex[c&0x0F])
+	}
+	return b.String()
 }
 
 // CalcTOTP 计算 TOTP 验证码。

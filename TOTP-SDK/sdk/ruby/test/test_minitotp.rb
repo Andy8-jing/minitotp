@@ -62,6 +62,12 @@ check("uri 带 secret", uri.include?("secret=#{S}"), true)
 check("uri 带 issuer/period/digits/algorithm",
       %w[issuer=MySite period=30 digits=6 algorithm=SHA1].all? { |k| uri.include?(k) }, true)
 
+# ⑦ otpauth URI 逐字节一致（含空格、加号、中文——各语言转义口径必须相同）
+VEC["uri_cases"].to_a.each do |c|
+  check("uri #{c['issuer']}:#{c['account']}",
+        Minitotp.build_otpauth_uri(c["issuer"], c["account"], S), c["uri"])
+end
+
 puts
 if $fail.zero?
   puts "✅ #{$total} 项全部通过"
