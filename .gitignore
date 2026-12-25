@@ -33,3 +33,6 @@ minitotp-tutorial/graphics/s1_title.png
 # Java 构建产物（sdk/java）
 TOTP-SDK/sdk/java/target/
 *.class
+
+# 内部运营稿：发布文案/视频文案，不进开源仓库
+minitotp-tutorial/发布文案.md
