@@ -47,8 +47,27 @@ TOTP-SDK/
     └── public/
         └── index.html      # 演示页面（生成二维码 + 校验）
 └── docs/
-    └── integrate.md        # 第三方业务接入文档（数据库字段/示例/安全建议）
+    ├── integrate.md        # 接入总览：三个字段 / 绑定三态 / 防重放 / 安全建议（唯一口径）
+    ├── python.md           # ↓ 每种语言一页，含可复制的「AI 快速集成」提示词
+    ├── nodejs.md
+    ├── go.md
+    ├── java.md             # ⏳ 计划中
+    ├── php.md              # ⏳ 计划中
+    └── ruby.md             # ⏳ 计划中
 ```
+
+## 文档索引
+
+| 语言 | 文档 | 状态 |
+|---|---|---|
+| Python | [docs/python.md](docs/python.md) | ✅ 0.2.1 |
+| Node.js | [docs/nodejs.md](docs/nodejs.md) | ✅ 0.2.1（npm 未上线） |
+| Go | [docs/go.md](docs/go.md) | ✅ 0.2.1 |
+| Java | [docs/java.md](docs/java.md) | ⏳ 计划中 |
+| PHP | [docs/php.md](docs/php.md) | ⏳ 计划中 |
+| Ruby | [docs/ruby.md](docs/ruby.md) | ⏳ 计划中 |
+
+> 与语言无关的东西（三个数据库字段、绑定三态、防重放、安全建议）只在 [docs/integrate.md](docs/integrate.md) 写一次，各语言页只写自己那部分。
 
 ## 核心 API（三语言一致）
 

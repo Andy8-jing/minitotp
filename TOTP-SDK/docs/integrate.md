@@ -1,114 +1,112 @@
-# minitotp 第三方业务接入文档
+# minitotp 接入总览
 
-> 面向业务网站开发者：如何在你的注册/登录系统中接入 **minitotp**（标准 TOTP 二次验证 SDK）。
-> 用户端可用 微信小程序：Mina令牌，也可用任意标准 TOTP 验证器（微软验证器 / Authy / Google Authenticator）。
+> 这页只讲**与语言无关的公用的东西**：三个数据库字段、绑定三态、防重放、安全建议。
+> 具体怎么调函数，看你用的语言那一页。
+
+用户端：**微信小程序：Mina令牌**，也可用任意标准 TOTP 验证器（微软验证器 / Authy / Google Authenticator）。
+
+## 语言矩阵
+
+| 语言 | 安装 | 详细文档 | 状态 |
+|---|---|---|---|
+| Python 3.7+ | `pip install minitotp` | [python.md](python.md) | ✅ 已发布 0.2.1 |
+| Go 1.18+ | `go get github.com/Andy8-jing/minitotp/TOTP-SDK/sdk/go@v0.2.1` | [go.md](go.md) | ✅ 已发布 0.2.1 |
+| Node.js | `npm install <本地目录或 tgz>` | [nodejs.md](nodejs.md) | ✅ 可用（npm 未上线） |
+| Java 8+ | Maven / JitPack | [java.md](java.md) | ⏳ 计划中 |
+| PHP 8.0+ | `composer require andy8-jing/minitotp` | [php.md](php.md) | ⏳ 计划中 |
+| Ruby 3.0+ | `gem install minitotp` | [ruby.md](ruby.md) | ⏳ 计划中 |
+
+不想读文档、想让 AI 直接改代码的，每一页开头那一段提示词复制走就行。
 
 ## 1. 接入前提
 
-- 你的业务后端支持运行 Python / Go / Node.js 之一
-- secret 需落库并**加密存储**（secret 是二次验证的凭证根）
-- 登录服务是 HTTPS（保护传输的验证码）
+- 后端跑上面任一语言，**不需要任何第三方运行时依赖**
+- `secret` 落库要**加密存储**（它是二次验证的凭证根，泄露等于二道门被拆）
+- 登录服务走 HTTPS（保护传输中的验证码）
+- 服务器时间要准（开 NTP；TOTP 全靠时间对齐，差 30 秒就全错）
 
-## 2. 三步接入流程
+## 2. 三步流程
 
 ```
-① 用户开启2FA  →  后端: generateSecret() 生成密钥 + buildOtpauthUri() 生成二维码
-② 用户扫码绑定 →  用户用 微信小程序：Mina令牌 扫描二维码，本地保存密钥
-③ 登录校验     →  后端: 用户提交6位验证码 → verifyCode() 校验
+① 用户点「开启二次验证」
+     后端 generate_secret() 生成密钥 → build_otpauth_uri() 生成 URI → 二维码
+     落库 totp_secret，totp_enabled 仍是 0
+② 用户用 Mina令牌 扫码（或手输密钥），本地保存
+     绑定页让用户回填一个 6 位码，后端 verify_code() 校验
+③ 首次校验通过 → 才把 totp_enabled 置 1，并记下 totp_last_step
+     之后每次登录：密码通过后再 verify_code()，同一个码只能用一次
 ```
 
-## 3. 接入示例
-
-### 3.1 用户表新增字段
+## 3. 用户表三个字段（唯一口径）
 
 ```sql
--- 以 MySQL 为例
+-- MySQL 写法，其它库只改类型
 ALTER TABLE users
-  ADD COLUMN totp_secret     VARCHAR(128) NULL,   -- base32，需加密存储
-  ADD COLUMN totp_enabled    TINYINT(1)  DEFAULT 0,
-  ADD COLUMN totp_created_at DATETIME    NULL;
+  ADD COLUMN totp_secret    VARCHAR(128) NULL     COMMENT '密钥：32 位 base32，加密后存',
+  ADD COLUMN totp_enabled   TINYINT(1)  NOT NULL DEFAULT 0 COMMENT '0=未绑定 / 1=已启用',
+  ADD COLUMN totp_last_step BIGINT      NOT NULL DEFAULT 0 COMMENT '最近成功校验的时间步 floor(ts/30)，防重放';
 ```
 
-### 3.2 开启二次验证（后端生成密钥 + 二维码）
+- `totp_secret` 留 **128** 不是 32：32 是 base32 明文的长度，加密后（base64 的密文 + IV + 版本标记）会更长，留足才不会截断。
+- `totp_last_step` 是**防重放**用的，不是可选装饰：没有它，同一个 6 位码在 30 秒内可以被用第二次。
+- 三个字段就够，不需要建表、不需要额外服务。
 
-**Node.js**
-```js
-const totp = require("minitotp");
+## 4. 绑定三态与防重放（唯一口径）
 
-// 1. 生成密钥
-const secret = totp.generateSecret(160);
+| 状态 | 判据 | 登录时的行为 |
+|---|---|---|
+| 未开启 | `totp_enabled = 0` 且 `totp_secret IS NULL` | 只校验密码 |
+| 待绑定 | 已有 `totp_secret`，但 `totp_enabled = 0` | 只校验密码（绑定页还在等他回填码） |
+| 已开启 | `totp_enabled = 1` | 密码 + 验证码都过才放行 |
 
-// 2. 生成 otpauth URI（给二维码/手动录入用）
-const uri = totp.buildOtpauthUri("MySite", "user@example.com", secret);
+**关键：验证器是离线的，服务端无法“知道”用户扫了码。** 唯一可靠的信号是「第一次 `verify_code` 返回 true」——所以 `totp_enabled` 只能在那一刻置 1，不能更早。
 
-// 3. 生成 SVG 二维码（前端渲染展示给用户）
-const svg = totp.generateQrSvg(uri);
+防重放逻辑（每个成功校验都执行）：
 
-// 4. 加密后落库
-await db.users.update({ totp_secret: encrypt(secret) });
-```
-
-**Python**
 ```python
-from minitotp import generate_secret, build_otpauth_uri
-
-secret = generate_secret(160)
-uri = build_otpauth_uri("MySite", "user@example.com", secret)
+# 伪代码，各语言同理
+step = int(ts // 30)                 # 这次验证码所属的时间步
+if step <= user.totp_last_step:      # 同一个码（或更早的码）
+    reject("验证码已使用")
+user.totp_last_step = step           # 校验通过后立刻落库
 ```
 
-**Go**
-```go
-import minitotp "github.com/Andy8-jing/minitotp/TOTP-SDK/sdk/go"
+注意 `<=` 而不是 `<`：等于说明就是刚才那个码，必须拒。
 
-secret, _ := minitotp.GenerateSecret(160)
-uri := minitotp.BuildOtpauthUri("MySite", "user@example.com", secret, 30, 6)
-```
-
-### 3.3 绑定校验（用户首次回填验证码，确认绑定）
-
-拿到用户首次输入的 6 位验证码，校验通过才标记 `totp_enabled = 1`。
-
-```js
-const ok = totp.verifyCode(inputCode, secret, 1, 30, 6);
-if (ok) { await db.users.update({ totp_enabled: 1 }); }
-```
-
-### 3.4 登录时校验
-
-```js
-// 账号密码校验通过后，再校验 TOTP
-const user = await db.users.findByLogin(login);
-if (user.totp_enabled) {
-  const ok = totp.verifyCode(inputCode, decrypt(user.totp_secret), 1, 30, 6);
-  if (!ok) return { error: "验证码错误或已过期" };
-}
-```
-
-## 4. 接口返回码建议
+## 5. 接口返回码建议
 
 ```json
 { "success": true,  "msg": "校验成功" }
 { "success": false, "msg": "验证码错误或已过期" }
 ```
 
-## 5. 安全建议（必读）
+对外**不要**区分「码错了」和「码重放了」，统一一句，避免给攻击者试探的信息。
 
-1. **secret 必须加密存储**：泄露 secret 等于泄露二次验证权限。
-2. **校验接口限流**：同一用户 1 分钟内最多 5 次尝试，防暴力枚举。
-3. **window 不推荐大于 2**：增大容错会放大重放窗口。
-4. **提示用户备份**：绑定页展示明文 base32 密钥，引导用户离线备份。
-5. **重置流程**：提供【重置二次验证】，需人工核验身份（如邮箱验证）。
-6. **日志**：记录登录 IP / UA，异常登录告警。
+## 6. 安全建议
 
-## 6. 用户端提示文案（建议）
+1. `secret` 必须加密存储，日志里不要打印。
+2. 校验接口限流：同一用户 1 分钟内最多 5 次，防暴力枚举。
+3. `window` 不要大于 2（默认 1 就是 ±30 秒），窗口越大重放面越大。
+4. 绑定页展示明文 base32 密钥，引导用户离线备份（换手机是常见丢号原因）。
+5. 提供「重置二次验证」流程，需人工核验身份（如邮箱验证码）。
+6. 记录登录 IP / UA，异常登录告警。
 
-> 绑定二维码页：
+## 7. 用户端提示文案（建议）
+
+> 绑定页：
 > 「请使用 **微信小程序：Mina令牌**（或微软验证器 / Authy）扫描二维码完成绑定。绑定后每次登录需输入 6 位动态验证码。」
 
-> 登录验证页：
-> 「打开 微信小程序：Mina令牌，查看对应账号的 6 位动态验证码并输入。」
+> 登录页：
+> 「打开 **微信小程序：Mina令牌**，查看对应账号的 6 位动态验证码并输入。」
 
-## 7. 兼容性说明
+## 8. 兼容性与边界
 
-- 本项目为标准 TOTP（RFC6238），与所有支持 `otpauth://` 的验证器互通。
-- **不是防钓鱼方案**：TOTP 无法防御钓鱼网站骗取验证码；高安全场景请改用 FIDO2 / Passkey。
+- 标准 TOTP（RFC 6238），与所有支持 `otpauth://` 的验证器互通。
+- 这是**第二因素**，不替代密码、也不替代风控。
+- 高安全场景（防钓鱼、免密登录）请上 FIDO2 / Passkey，TOTP 不在这个层级上。
+
+## 9. 文档维护约定（给贡献者）
+
+- **本节之前的内容（三字段、三态、防重放、安全建议）只在这页写一次。**
+- 各语言页只写：安装、最小示例、五个函数、本语言差异、本语言坑。
+- 改字段口径时改这一页 + 所有语言页里的 SQL 片段，别只改一处。
