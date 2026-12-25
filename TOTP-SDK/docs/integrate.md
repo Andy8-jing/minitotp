@@ -14,7 +14,7 @@
 | Node.js | `npm install <本地目录或 tgz>` | [nodejs.md](nodejs.md) | ✅ 可用（npm 未上线） |
 | Java 8+ | Maven / JitPack | [java.md](java.md) | ⏳ 计划中 |
 | PHP 8.0+ | `composer require andy8-jing/minitotp` | [php.md](php.md) | ⏳ 计划中 |
-| Ruby 3.0+ | `gem install minitotp` | [ruby.md](ruby.md) | ⏳ 计划中 |
+| Ruby 2.6+ | 本地 gem（源码 `gem build`，未发 RubyGems） | [ruby.md](ruby.md) | 🧪 已实现 0.3.0，待发 |
 
 不想读文档、想让 AI 直接改代码的，每一页开头那一段提示词复制走就行。
 

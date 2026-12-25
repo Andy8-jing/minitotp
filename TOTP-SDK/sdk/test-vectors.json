@@ -1,0 +1,116 @@
+{
+  "meta": {
+    "spec": "RFC 6238 Appendix B (SHA1, 20-byte secret) + RFC 4648 base32",
+    "note": "所有语言实现的唯一测试基准；6 位输出 = 8 位向量取末 6 位",
+    "secret_ascii": "12345678901234567890",
+    "secret_b32": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"
+  },
+  "totp": [
+    {
+      "t": 59,
+      "period": 30,
+      "digits": 8,
+      "code": "94287082"
+    },
+    {
+      "t": 1111111109,
+      "period": 30,
+      "digits": 8,
+      "code": "07081804"
+    },
+    {
+      "t": 1111111111,
+      "period": 30,
+      "digits": 8,
+      "code": "14050471"
+    },
+    {
+      "t": 1234567890,
+      "period": 30,
+      "digits": 8,
+      "code": "89005924"
+    },
+    {
+      "t": 2000000000,
+      "period": 30,
+      "digits": 8,
+      "code": "69279037"
+    },
+    {
+      "t": 20000000000,
+      "period": 30,
+      "digits": 8,
+      "code": "65353130"
+    }
+  ],
+  "base32_encode": [
+    {
+      "bytes_hex": "",
+      "b32": ""
+    },
+    {
+      "bytes_hex": "61",
+      "b32": "ME"
+    },
+    {
+      "bytes_hex": "6162",
+      "b32": "MFRA"
+    },
+    {
+      "bytes_hex": "616263",
+      "b32": "MFRGG"
+    },
+    {
+      "bytes_hex": "61626364",
+      "b32": "MFRGGZA"
+    },
+    {
+      "bytes_hex": "3132333435363738393031323334353637383930",
+      "b32": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"
+    },
+    {
+      "bytes_hex": "00",
+      "b32": "AA"
+    },
+    {
+      "bytes_hex": "ffffffffffffffffffffffffffffffffffffffff",
+      "b32": "77777777777777777777777777777777"
+    }
+  ],
+  "base32_decode_tolerant": [
+    {
+      "input": "gezdgnbvgy3tqojqgezdgnbvgy3tqojq",
+      "bytes_hex": "3132333435363738393031323334353637383930"
+    },
+    {
+      "input": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "bytes_hex": "3132333435363738393031323334353637383930"
+    },
+    {
+      "input": "GEZD GNBV GY3T QOJQ GEZD GNBV GY3T QOJQ",
+      "bytes_hex": "3132333435363738393031323334353637383930"
+    },
+    {
+      "input": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ====",
+      "bytes_hex": "3132333435363738393031323334353637383930"
+    },
+    {
+      "input": "mfrgg",
+      "bytes_hex": "616263"
+    }
+  ],
+  "secret_lengths": [
+    {
+      "bits": 128,
+      "bytes": 16
+    },
+    {
+      "bits": 160,
+      "bytes": 20
+    },
+    {
+      "bits": 256,
+      "bytes": 32
+    }
+  ]
+}

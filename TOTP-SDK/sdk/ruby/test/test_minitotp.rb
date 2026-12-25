@@ -1,0 +1,72 @@
+# sdk/ruby/test/test_minitotp.rb —— 读共用测试向量校验 Ruby 实现
+#
+# 用法：cd TOTP-SDK/sdk/ruby && ruby -Ilib test/test_minitotp.rb
+# 基准文件：sdk/test-vectors.json（所有语言共用，别在这里另写一套期望值）
+require "json"
+require_relative "../lib/minitotp"
+
+VEC = JSON.parse(File.read(File.expand_path("../../test-vectors.json", __dir__)))
+S   = VEC["meta"]["secret_b32"]
+
+$fail  = 0
+$total = 0
+
+def check(name, got, want)
+  $total += 1
+  if got == want
+    puts "PASS #{name}"
+  else
+    $fail += 1
+    puts "FAIL #{name}  got=#{got.inspect} want=#{want.inspect}"
+  end
+end
+
+# ① RFC 6238 六组向量（8 位），6 位 = 末 6 位
+VEC["totp"].each do |v|
+  t, d, code = v["t"], v["digits"], v["code"]
+  check("totp t=#{t} digits=#{d}", Minitotp.calc_totp(S, t, v["period"], d), code)
+  check("totp t=#{t} digits=6",     Minitotp.calc_totp(S, t, v["period"], 6), code[-6, 6])
+end
+
+# ② base32 编码（含末组补位：空串 / 1~4 字节 / 20 字节 / 全 0xFF）
+VEC["base32_encode"].each do |e|
+  raw = [e["bytes_hex"]].pack("H*")
+  check("base32 encode #{e["bytes_hex"][0, 12].to_s.empty? ? "(空)" : e["bytes_hex"][0, 12]}",
+        Minitotp.b32encode(raw), e["b32"])
+end
+
+# ③ base32 解码容错（小写 / 空格 / 补位 =）
+VEC["base32_decode_tolerant"].each do |e|
+  check("base32 decode #{e["input"][0, 18].inspect}", Minitotp.b32decode(e["input"]).unpack1("H*"), e["bytes_hex"])
+end
+
+# ④ generate_secret 长度与自校验
+VEC["secret_lengths"].each do |s|
+  sec = Minitotp.generate_secret(s["bits"])
+  check("generate_secret(#{s["bits"]}) 字节数", Minitotp.b32decode(sec).bytesize, s["bytes"])
+  check("generate_secret(#{s["bits"]}) 可自校验", Minitotp.verify_code(Minitotp.calc_totp(sec), sec), true)
+end
+
+# ⑤ 校验窗口
+code_100 = Minitotp.calc_totp(S, 100, 30, 6)
+check("verify 当前时间片",   Minitotp.verify_code(code_100, S, 1, 30, 6, 100), true)
+check("verify 前一个时间片", Minitotp.verify_code(code_100, S, 1, 30, 6, 130), true)
+check("verify 后一个时间片", Minitotp.verify_code(code_100, S, 1, 30, 6, 70),  true)
+check("verify 窗口外(-2)",   Minitotp.verify_code(code_100, S, 1, 30, 6, 160), false)
+check("verify 错码",         Minitotp.verify_code("000000", S, 1, 30, 6, 100), false)
+
+# ⑥ otpauth URI 结构
+uri = Minitotp.build_otpauth_uri("MySite", "user@example.com", S)
+check("uri 前缀", uri.start_with?("otpauth://totp/MySite:user%40example.com?"), true)
+check("uri 带 secret", uri.include?("secret=#{S}"), true)
+check("uri 带 issuer/period/digits/algorithm",
+      %w[issuer=MySite period=30 digits=6 algorithm=SHA1].all? { |k| uri.include?(k) }, true)
+
+puts
+if $fail.zero?
+  puts "✅ #{$total} 项全部通过"
+  exit 0
+else
+  puts "❌ #{$fail}/#{$total} 项失败"
+  exit 1
+end
