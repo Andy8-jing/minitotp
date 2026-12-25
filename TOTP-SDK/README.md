@@ -41,6 +41,14 @@ TOTP-SDK/
 │   │   ├── lib/minitotp.rb      # 主逻辑（纯标准库）
 │   │   ├── minitotp.gemspec
 │   │   └── test/test_minitotp.rb
+│   ├── java/
+│   │   ├── src/main/java/io/github/andy8jing/minitotp/Totp.java
+│   │   ├── test/io/github/andy8jing/minitotp/VectorsCheck.java
+│   │   └── pom.xml              # 零依赖
+│   ├── php/
+│   │   ├── src/Totp.php
+│   │   ├── test/check-vectors.php
+│   │   └── composer.json
 │   ├── test-vectors.json   # ★ 所有语言共用的唯一测试基准
 │   ├── check-vectors.py    # 用上面的 JSON 校验 Python 实现（其它语言各写 adapter）
 │   └── go/
@@ -68,8 +76,8 @@ TOTP-SDK/
 | Python | [docs/python.md](docs/python.md) | ✅ 0.2.1 |
 | Node.js | [docs/nodejs.md](docs/nodejs.md) | ✅ 0.2.1（npm 未上线） |
 | Go | [docs/go.md](docs/go.md) | ✅ 0.2.1 |
-| Java | [docs/java.md](docs/java.md) | ⏳ 计划中 |
-| PHP | [docs/php.md](docs/php.md) | ⏳ 计划中 |
+| Java | [docs/java.md](docs/java.md) | 🧪 0.3.0 已实现（未发 Maven Central） |
+| PHP | [docs/php.md](docs/php.md) | 🧪 0.3.0 已实现（未发 Packagist） |
 | Ruby | [docs/ruby.md](docs/ruby.md) | 🧪 0.3.0 已实现（gem 未发布） |
 
 > 与语言无关的东西（三个数据库字段、绑定三态、防重放、安全建议）只在 [docs/integrate.md](docs/integrate.md) 写一次，各语言页只写自己那部分。

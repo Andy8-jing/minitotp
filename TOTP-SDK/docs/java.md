@@ -1,29 +1,27 @@
-# minitotp · Java 接入说明（⏳ 计划中）
+# minitotp · Java 接入说明
 
-> 标准 TOTP（RFC 6238），计划**只用 JDK 自带**（`javax.crypto.Mac`），不引 commons-codec。
-> 目标基线 **Java 8+**｜状态：**尚未发布**，接口在 0.3.0 落地时可能微调，现在还不能安装。
+> 标准 TOTP（RFC 6238），**零依赖**（只用 JDK 自带的 `javax.crypto.Mac`、`java.security.SecureRandom`）。
+> 版本 **0.3.0**｜Requires Java 8+（用 `javac --release 8` 编译验证，跑在 JDK 17 上通过全部 42 项测试向量）
+> 状态：**代码已完成并通过共用测试向量**，未发布到 Maven Central（见第 1 节装法）。
+> 字段口径、绑定三态、防重放 → 看 [integrate.md](integrate.md)，本文只讲 Java 怎么用。
 
-> ⚠️ 本页是规划稿。第 2 节的示例代码**现在跑不起来**（包还没进仓库），等发布后本提示会删掉。
-> 字段口径、绑定三态、防重放 → 看 [integrate.md](integrate.md)。
-
-## AI 快速集成（发布后再复制这段）
+## AI 快速集成（不想读文档，就复制下面整段）
 
 ```
-我的后台是 Java（Spring Boot），现在要给登录加二次验证（TOTP）。
+我的网站后端是 Java（Spring Boot / 普通 Servlet），现在要给登录加二次验证（TOTP）。
 请用开源 SDK minitotp 来做，不要自己实现 TOTP / HMAC / base32。
 
-先读文档：
+先读文档（读不到就按下面 1~4 条做）：
 https://github.com/Andy8-jing/minitotp/blob/main/TOTP-SDK/docs/java.md
 国内镜像：https://gitee.com/andy_jing/minitotp
 
-1. 依赖（Maven）：
-   <dependency>
-     <groupId>io.github.andy8-jing</groupId>
-     <artifactId>minitotp</artifactId>
-     <version>0.3.0</version>
-   </dependency>
-2. 这个库只有四个静态方法：Totp.generateSecret() / Totp.buildOtpauthUri(...) /
-   Totp.calcTotp(...) / Totp.verifyCode(...)。零第三方依赖（二维码不内置）。
+1. 安装（未上 Maven Central，先把源码加进工程）：
+   git clone https://gitee.com/andy_jing/minitotp.git
+   把 TOTP-SDK/sdk/java/src/main/java/io/github/andy8jing/minitotp/Totp.java 放进你的源码树；
+   Maven 工程也可以在本机执行 cd TOTP-SDK/sdk/java && mvn -q install，再在 pom 里依赖
+   io.github.andy8jing:minitotp:0.3.0
+2. 这个类只有四个静态方法：Totp.generateSecret / buildOtpauthUri / calcTotp / verifyCode。
+   零依赖（javax.crypto），二维码不内置。
 3. 用户表加三个字段（MySQL）：
    totp_secret    VARCHAR(128) NULL     -- base32 密钥，加密后存
    totp_enabled   TINYINT(1)  DEFAULT 0 -- 0 未绑定 / 1 已启用
@@ -31,39 +29,66 @@ https://github.com/Andy8-jing/minitotp/blob/main/TOTP-SDK/docs/java.md
 4. 三个流程：
    ① 开启二次验证：Totp.generateSecret() → Totp.buildOtpauthUri() 出二维码，
       只写 totp_secret，totp_enabled 保持 0
-   ② 首次校验：Totp.verifyCode(code, secret, 1) 通过后，才把 totp_enabled 置 1，
+   ② 首次校验：Totp.verifyCode(code, secret) 通过后，才把 totp_enabled 置 1，
       并写 totp_last_step = System.currentTimeMillis() / 1000 / 30
    ③ 之后每次登录：先看 totp_enabled；校验通过后比对 totp_last_step，
       时间步 <= 已记录值一律拒绝
-5. 先给我改动清单（Entity / Mapper / Service / Controller 各改什么），我确认后再改代码。
+5. 先给我改动清单（entity / mapper / controller 各改什么），我确认后再改代码。
 6. 改完附自测清单：扫码绑定成功 / 正确码通过 / 错误码被拒 / 同一个码第二次被拒。
 ```
 
-## 1. 安装（发布后）
+## 1. 安装
 
+未发布到 Maven Central。三种方式任选：
+
+```bash
+# 方式一：直接编译源码（不装任何构建工具，只要 JDK）
+git clone https://gitee.com/andy_jing/minitotp.git
+cd minitotp/TOTP-SDK/sdk/java
+javac --release 8 -d out $(find src/main -name '*.java')
+jar cf minitotp-0.3.0.jar -C out .
+# 然后把 minitotp-0.3.0.jar 加进你的 classpath
+```
+
+```bash
+# 方式二：装进本机 Maven 仓库，再在 pom 里正常依赖（Maven 工程推荐）
+cd TOTP-SDK/sdk/java && mvn -q install
+```
 ```xml
 <dependency>
-  <groupId>io.github.andy8-jing</groupId>
+  <groupId>io.github.andy8jing</groupId>
   <artifactId>minitotp</artifactId>
   <version>0.3.0</version>
 </dependency>
 ```
 
-包名（Java 不允许连字符）：`io.github.andy8jing.minitotp`，主类 `Totp`。
-Maven Central 走通之前，先用 JitPack 过渡（仓库打 tag 即可拉取）。
+```bash
+# 方式三：把 Totp.java 一个文件拷进你的工程源码树（最省事，注意包名）
+# src/main/java/io/github/andy8jing/minitotp/Totp.java
+```
 
-## 2. 最小示例（预告）
+自检（跑共用测试向量 42 项，不需要 Maven / JUnit）：
+
+```bash
+cd TOTP-SDK/sdk/java
+javac --release 8 -d /tmp/jout $(find src test -name '*.java')
+java -cp /tmp/jout io.github.andy8jing.minitotp.VectorsCheck
+```
+
+## 2. 最小可运行
 
 ```java
 import io.github.andy8jing.minitotp.Totp;
 
 public class Demo {
     public static void main(String[] args) {
-        String secret = Totp.generateSecret();                          // 32 位 base32
+        String secret = Totp.generateSecret();                       // 32 位 base32
         String uri = Totp.buildOtpauthUri("MySite", "user@example.com", secret);
-        String code = Totp.calcTotp(secret, System.currentTimeMillis() / 1000);
-        boolean ok = Totp.verifyCode(code, secret);                     // true
-        System.out.println(uri + "\n" + code + " " + ok);
+        String code = Totp.calcTotp(secret);                         // 当前 6 位
+        boolean ok = Totp.verifyCode(code, secret);                  // true
+
+        System.out.println(uri);
+        System.out.println(code + " " + ok);
     }
 }
 ```
@@ -72,49 +97,60 @@ public class Demo {
 
 | 方法 | 参数 | 返回 | 说明 |
 |---|---|---|---|
-| `Totp.generateSecret()` | — | `String`（32 位 base32） | 内部 `SecureRandom` 取 20 字节 |
-| `Totp.buildOtpauthUri(issuer, account, secret)` | 站点名 / 账号 / 密钥 | `String` | 另有 `(…, int period, int digits)` 重载 |
-| `Totp.calcTotp(secret, ts)` | `long ts` = unix **秒** | `String` | `ts <= 0` 视为当前时间 |
-| `Totp.verifyCode(code, secret)` | — | `boolean` | 默认 `window=1`，另有 `(code, secret, int window)` |
+| `Totp.generateSecret()` / `generateSecret(int bits)` | 密钥位数（<=0 → 160） | `String`（32 位 base32） | 内部 `SecureRandom` |
+| `Totp.buildOtpauthUri(issuer, account, secret)` / `(…, period, digits)` | — | `String` | issuer/account 按 RFC3986 转义（空格 → `%20`） |
+| `Totp.calcTotp(secret)` / `(secret, ts)` / `(secret, ts, period, digits)` | `ts` unix **秒**（`long`），`<=0` 取当前 | `String` | 算码 |
+| `Totp.verifyCode(code, secret)` / `(code, secret, window)` / `(code, secret, window, period, digits, ts)` | `window` = ± 时间片 | `boolean` | 内部常量时间比较 |
 
-Java 特有的三个点：
+Java 特有的四个点：
 
-1. **JDK 没有 base32**（`java.util.Base64` 只有 base64），库内自带 `Base32` 编解码，用法不用管。
-2. **时间用 `long` 秒**：`System.currentTimeMillis() / 1000`，别直接传毫秒。
-3. **二维码不内置**：需要服务端出图请自己接 zxing（`com.google.zxing:core`），或把 URI 交给前端 `qrcode.js`。
+1. **`ts` 是 `long` 秒**：`System.currentTimeMillis()` 是毫秒，必须 `/1000`。传毫秒是最常见的错。
+2. **`Mac.doFinal()` 返回 `byte[]`**，不要用 `MessageDigest` 走十六进制中转过一道（会变慢也容易错）。
+3. **JDK 没有 base32**（`java.util.Base64` 是另一套编码），库内自带编解码，不用管。
+4. **二维码不内置**：用 `com.google.zxing:core` 出图，或把 URI 交给前端 `qrcode.js`。
 
 ## 4. 落库怎么存（Java 差异部分）
 
 字段定义看 [integrate.md 第 3 节](integrate.md#3-用户表三个字段唯一口径)。
 
 ```java
-public boolean checkLogin(User u, String inputCode) {
-    if (u.getTotpEnabled() == 0) return true;          // 没开二次验证
-
-    String secret = crypto.decrypt(u.getTotpSecret());  // 你自己实现的解密
-    if (!Totp.verifyCode(inputCode, secret, 1)) return false;
-
-    long step = System.currentTimeMillis() / 1000 / 30;
-    if (step <= u.getTotpLastStep()) return false;      // 同一个码第二次用
-    userMapper.updateLastStep(u.getId(), step);
+public boolean checkLogin(User user, String inputCode) {
+    if (user.getTotpEnabled() == 0) {
+        return true;                                       // 没开二次验证
+    }
+    String secret = decrypt(user.getTotpSecret());         // 你实现的解密
+    if (!Totp.verifyCode(inputCode, secret)) {
+        return false;                                      // 默认 ±1 时间片
+    }
+    long step = System.currentTimeMillis() / 1000L / 30L;
+    if (step <= user.getTotpLastStep()) {
+        return false;                                      // 同一个码第二次用
+    }
+    user.setTotpLastStep(step);
+    userMapper.updateById(user);
     return true;
 }
 ```
 
-实体字段类型建议：`totp_secret` → `String`，`totp_enabled` → `Integer`（或 `Boolean` + 自定义 TypeHandler），
-`totp_last_step` → `Long`。
+- 数据库 `totp_enabled` 是 `TINYINT`、`totp_last_step` 是 `BIGINT`：MyBatis 里后者用 `Long`，别用 `Integer`（时间步已到 5×10⁷ 量级，将来还会涨）。
+- 时区不用管：TOTP 用的是 unix 时间戳，和时区无关。
 
-## 5. 常见错误（预判）
+## 5. 常见错误
 
 | 现象 | 原因 | 解决 |
 |---|---|---|
-| 码永远不对 | 传了毫秒时间戳 | 用 `System.currentTimeMillis() / 1000` |
-| 服务器集群里偶尔错 | 某台机器时钟漂移 | 开 NTP / chrony，容器里注意宿主时间 |
-| 密文被截断 | 按"32 位"给了 `VARCHAR(32)` | 字段用 `VARCHAR(128)`，密文比明文长 |
-| `NoClassDefFoundError` | 用了 shade/assembly 但没打进去 | 直接依赖，不要在 uber-jar 里 exclude |
+| 码永远不对 | 传了毫秒（`System.currentTimeMillis()` 没 `/1000`） | 传秒；或用 `calcTotp(secret)` |
+| `NoClassDefFoundError: javax/crypto/Mac` | 用了精简 JRE / Android 早期版本缺 JCE | 用标准 JDK；Android 需 API 26+ |
+| `UnsupportedClassVersionError` | 项目 JDK 比编译产物低 | 本库是 `--release 8` 产物，JDK 8+ 都能跑 |
+| 验证器里的账号乱码 | 自己拼 URI 时用了 `URLEncoder`（空格变 `+`） | 用 `Totp.buildOtpauthUri` |
+| 密文被截断、老用户全挂 | 字段是 `VARCHAR(32)` | 用 `VARCHAR(128)` |
+| `compile` 报 lambda/var 语法错 | 工程 source level 是 1.6/1.7 | 本库按 Java 8 语法写，最低 1.8 |
 
 ## 6. 版本与仓库
 
-- 状态：**规划中**，0.3.0 与 PHP / Ruby 版一起发
-- 计划目录：`TOTP-SDK/sdk/java/`（`Totp.java` + `Base32.java` + JUnit5 测试）
+- 版本：**0.3.0**（未发 Maven Central；源码 `TOTP-SDK/sdk/java/`）
+- 坐标：`io.github.andy8jing:minitotp:0.3.0`（groupId 与包名 `io.github.andy8jing.minitotp` 对齐）
+- 文件：`src/main/java/io/github/andy8jing/minitotp/Totp.java`（约 250 行含注释）、`test/…/VectorsCheck.java`、`pom.xml`（无任何依赖）
+- 测试：读 `TOTP-SDK/sdk/test-vectors.json`（与 Python / Node / Go / Ruby / PHP 同一份基准），42 项全过
 - 仓库：[GitHub](https://github.com/Andy8-jing/minitotp) ｜ 国内镜像 [Gitee](https://gitee.com/andy_jing/minitotp)
+- 问题反馈：[Issues](https://github.com/Andy8-jing/minitotp/issues)

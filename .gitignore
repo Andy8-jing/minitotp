@@ -29,3 +29,7 @@ minitotp-tutorial/assets/
 minitotp-tutorial/demo-clips/
 minitotp-tutorial/演示工程.zip
 minitotp-tutorial/graphics/s1_title.png
+
+# Java 构建产物（sdk/java）
+TOTP-SDK/sdk/java/target/
+*.class

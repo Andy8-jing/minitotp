@@ -1,0 +1,22 @@
+{
+  "name": "andy8-jing/minitotp",
+  "description": "TOTP (RFC6238) 二次验证 SDK：生成密钥、otpauth URI、校验验证码，零依赖",
+  "type": "library",
+  "license": "MIT",
+  "require": {
+    "php": ">=8.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "Minitotp\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Minitotp\\Tests\\": "test/"
+    }
+  },
+  "scripts": {
+    "test": "php test/check-vectors.php"
+  }
+}

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- minitotp Java 打包配置：零运行时依赖（只用 JDK 自带的 javax.crypto / java.security） -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>io.github.andy8jing</groupId>
+  <artifactId>minitotp</artifactId>
+  <version>0.3.0</version>
+  <packaging>jar</packaging>
+
+  <name>minitotp</name>
+  <description>TOTP (RFC6238) 二次验证 SDK：生成密钥、otpauth URI、校验验证码，零依赖</description>
+  <url>https://github.com/Andy8-jing/minitotp</url>
+
+  <licenses>
+    <license>
+      <name>MIT</name>
+      <url>https://opensource.org/licenses/MIT</url>
+    </license>
+  </licenses>
+
+  <developers>
+    <developer>
+      <id>andy8jing</id>
+      <name>Andy Jing</name>
+    </developer>
+  </developers>
+
+  <scm>
+    <connection>scm:git:https://github.com/Andy8-jing/minitotp.git</connection>
+    <url>https://github.com/Andy8-jing/minitotp</url>
+  </scm>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.compiler.source>1.8</maven.compiler.source>
+    <maven.compiler.target>1.8</maven.compiler.target>
+  </properties>
+
+  <!-- 故意没有任何 <dependencies>：运行时零依赖。
+       测试向量校验不引 JUnit，走 test/ 下的 VectorsCheck（javac + java 直接跑，见 docs/java.md）。 -->
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jar-plugin</artifactId>
+        <version>3.4.1</version>
+      </plugin>
+    </plugins>
+  </build>
+</project>
