@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>minitotp · X cut (EN, 100s)</title>
+<style>
+  :root{
+    --bg1:#081428; --bg2:#0e2a55; --bg3:#123b74;
+    --cyan:#4fd1ff; --green:#37e6a3; --ink:#e8f1ff; --dim:#9fb4d6; --red:#ff6b6b;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:1920px;height:1080px;overflow:hidden;background:#04080f}
+  body{font-family:"Helvetica Neue",Arial,"PingFang SC",sans-serif;color:var(--ink)}
+  #stage{position:relative;width:1920px;height:1080px;overflow:hidden;
+    background:
+      radial-gradient(1200px 760px at 22% 12%, rgba(79,209,255,.20), transparent 62%),
+      radial-gradient(1100px 700px at 82% 88%, rgba(55,230,163,.14), transparent 60%),
+      linear-gradient(150deg,var(--bg1) 0%,var(--bg2) 52%,var(--bg3) 100%)}
+  #grid{position:absolute;inset:0;
+    background-image:linear-gradient(rgba(120,180,255,.07) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(120,180,255,.07) 1px,transparent 1px);
+    background-size:80px 80px;
+    mask-image:radial-gradient(circle at 50% 45%,#000 45%,transparent 82%);
+    -webkit-mask-image:radial-gradient(circle at 50% 45%,#000 45%,transparent 82%)}
+  .beat{position:absolute;inset:0;opacity:0}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+
+  /* ── B1 hook ── */
+  #head{position:absolute;left:150px;top:300px;width:760px}
+  #head h1{font-size:74px;font-weight:800;line-height:1.12;letter-spacing:-1px}
+  #head h1 em{font-style:normal;color:var(--cyan)}
+  #head p{margin-top:26px;font-size:34px;line-height:1.5;color:var(--dim)}
+  #login{position:absolute;left:1010px;top:250px;width:640px;padding:52px 56px 56px;border-radius:28px;
+    background:rgba(10,26,52,.86);border:1px solid rgba(120,180,255,.22);
+    box-shadow:0 40px 90px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06)}
+  .brand{display:flex;align-items:center;gap:14px;margin-bottom:36px}
+  .dot{width:34px;height:34px;border-radius:10px;
+    background:linear-gradient(140deg,var(--cyan),var(--green));box-shadow:0 0 22px rgba(79,209,255,.55)}
+  .brand b{font-size:26px;font-weight:600;color:#dbe9ff}
+  .field{margin-bottom:20px}
+  .field span{display:block;font-size:16px;color:var(--dim);margin-bottom:9px;letter-spacing:.6px}
+  .field div{height:62px;border-radius:14px;background:rgba(255,255,255,.06);
+    border:1px solid rgba(120,180,255,.25);display:flex;align-items:center;padding:0 20px;
+    font-size:19px;color:#cfe0f7}
+  .field div.ph{color:#6f86a8}
+  .btn{margin-top:12px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+    font-size:21px;font-weight:700;color:#04121f;letter-spacing:1.5px;
+    background:linear-gradient(120deg,#7fe3ff,#4fd1ff 45%,#37e6a3)}
+  #leak{position:absolute;left:1010px;top:880px;width:640px;display:flex;align-items:center;gap:14px;
+    padding:18px 22px;border-radius:14px;background:rgba(255,107,107,.12);
+    border:1px solid rgba(255,107,107,.5);font-size:22px;color:#ffd7d7;opacity:0}
+  #leak b{color:#fff}
+
+  /* ── B2 code ── */
+  #codecard{position:absolute;left:230px;top:205px;width:1460px;padding:54px 64px 60px;border-radius:26px;
+    background:rgba(8,20,40,.9);border:1px solid rgba(120,180,255,.22);
+    box-shadow:0 40px 90px rgba(0,0,0,.55)}
+  #codecard .ttl{font-size:26px;color:var(--dim);letter-spacing:1px;margin-bottom:34px}
+  #codecard .ttl b{color:#fff}
+  .ln{position:relative;display:flex;align-items:baseline;gap:18px;padding:16px 18px;border-radius:12px;
+    font-size:31px;line-height:1.45}
+  .ln .no{width:26px;color:#587099;font-size:20px;text-align:right}
+  .ln .var{width:112px;color:#9fd8ff}
+  .ln .eq{width:26px;color:#587099;text-align:center}
+  .ln .cd{color:#cfe0f7}
+  .ln .cm{margin-left:auto;color:#6c86ab;font-size:21px;white-space:nowrap}
+  .ln .f{color:#7fe3ff}
+  .ln .s{color:#8ef0c2}
+  .ln.hl{background:rgba(79,209,255,.10)}
+  .ln.hl .cd{color:#fff}
+  #codefoot{margin-top:26px;font-size:22px;color:var(--dim);letter-spacing:.5px}
+  #codefoot b{color:var(--green)}
+
+  /* ── B3 flow ── */
+  #bindcard{position:absolute;left:130px;top:215px;width:790px;padding:40px 44px 44px;border-radius:24px;
+    background:rgba(10,26,52,.86);border:1px solid rgba(120,180,255,.22);
+    box-shadow:0 34px 80px rgba(0,0,0,.5)}
+  #bindcard .lbl{font-size:20px;letter-spacing:2px;color:#7fb2e0;text-transform:uppercase;margin-bottom:22px}
+  #qrbox{width:330px;height:330px;border-radius:16px;background:#fff;padding:14px;margin:0 auto}
+  #qrbox img{width:100%;height:100%;display:block}
+  #uriline{margin-top:26px;font-size:17px;line-height:1.6;color:#8fb6e0;word-break:break-all}
+  #uriline b{color:#7fe3ff}
+  #phone{position:absolute;left:1120px;top:130px;width:320px;height:640px;border-radius:40px;
+    background:#0b1420;border:2px solid rgba(120,180,255,.35);box-shadow:0 30px 70px rgba(0,0,0,.6);padding:16px}
+  #phone .scr{width:100%;height:100%;border-radius:28px;background:#0e1b2e;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+  #phone .t{font-size:13px;color:#8fb6e0;letter-spacing:2.5px;text-transform:uppercase}
+  #phone .iss{font-size:15px;color:#5f7ba3;letter-spacing:1px}
+  #phone .code{font-size:48px;font-weight:800;letter-spacing:5px;color:#fff}
+  #phone .ring{width:104px;height:104px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:conic-gradient(#37e6a3 var(--p,72%), rgba(120,180,255,.18) 0)}
+  #phone .ring i{width:84px;height:84px;border-radius:50%;background:#0e1b2e;display:flex;
+    align-items:center;justify-content:center;font-size:22px;color:#7fe3ff;font-style:normal}
+  #digits{position:absolute;left:1080px;top:830px;display:flex;gap:12px;opacity:0}
+  #digits .d{width:52px;height:66px;border-radius:10px;background:rgba(255,255,255,.06);
+    border:1px solid rgba(120,180,255,.3);display:flex;align-items:center;justify-content:center;
+    font-size:30px;font-weight:700;color:#fff}
+  #verdict{position:absolute;left:1010px;top:930px;width:420px;padding:16px 20px;border-radius:12px;
+    font-size:24px;font-weight:700;opacity:0}
+
+  /* ── B4 languages ── */
+  #langwrap{position:absolute;left:0;top:392px;width:1920px;text-align:center}
+  #langwrap h2{font-size:56px;font-weight:800;letter-spacing:-.5px}
+  #langwrap h2 em{font-style:normal;color:var(--cyan)}
+  #chips{margin-top:56px;display:flex;justify-content:center;gap:20px}
+  .chip{padding:18px 30px;border-radius:999px;font-size:26px;font-weight:700;letter-spacing:1px;
+    background:rgba(255,255,255,.05);border:1px solid rgba(120,180,255,.28);color:#6f86a8}
+  .chip.on{background:rgba(79,209,255,.14);border-color:rgba(79,209,255,.75);color:#fff;
+    box-shadow:0 0 0 4px rgba(79,209,255,.10),0 12px 30px rgba(79,209,255,.18)}
+  #langfoot{margin-top:52px;font-size:24px;color:var(--dim);letter-spacing:.5px}
+  #langfoot b{color:var(--green)}
+
+  /* ── B5 end ── */
+  #end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
+  #end .name{font-size:130px;font-weight:800;letter-spacing:-3px;
+    background:linear-gradient(100deg,#ffffff,#7fe3ff 60%,#37e6a3);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  #end .sub{font-size:34px;color:#cfe0f7}
+  #end .url{margin-top:8px;font-size:30px;color:#7fe3ff}
+  #end .tiny{margin-top:6px;font-size:20px;color:#6f86a8;letter-spacing:.5px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="grid"></div>
+
+  <!-- B1 -->
+  <section class="beat" id="b1">
+    <div id="head">
+      <h1>One leaked<br>password <em>and it's gone.</em></h1>
+      <p>Two-factor authentication is the cheap fix.<br>Most 2FA libraries are not cheap.</p>
+    </div>
+    <div id="login">
+      <div class="brand"><span class="dot"></span><b>MySite</b></div>
+      <div class="field"><span>Email</span><div>user@example.com</div></div>
+      <div class="field"><span>Password</span><div class="ph">••••••••••</div></div>
+      <div class="btn">Sign in</div>
+    </div>
+    <div id="leak"><b>1 match</b> in a public breach dump — password alone is not enough.</div>
+  </section>
+
+  <!-- B2 -->
+  <section class="beat" id="b2">
+    <div id="codecard">
+      <div class="ttl">minitotp — <b>the whole SDK, in four calls</b></div>
+      <div class="ln" id="l1"><span class="no">1</span><span class="var mono">secret</span><span class="eq mono">=</span><span class="cd mono"><span class="f">generate_secret</span>()</span><span class="cm">random base32 key</span></div>
+      <div class="ln" id="l2"><span class="no">2</span><span class="var mono">uri</span><span class="eq mono">=</span><span class="cd mono"><span class="f">build_otpauth_uri</span>(<span class="s">"MySite"</span>, user, secret)</span><span class="cm">what the QR encodes</span></div>
+      <div class="ln" id="l3"><span class="no">3</span><span class="var mono">code</span><span class="eq mono">=</span><span class="cd mono"><span class="f">calc_totp</span>(secret)</span><span class="cm">6 digits, now</span></div>
+      <div class="ln" id="l4"><span class="no">4</span><span class="var mono">ok</span><span class="eq mono">=</span><span class="cd mono"><span class="f">verify_code</span>(code, secret)</span><span class="cm">±30s tolerance</span></div>
+      <div id="codefoot">Standard library only · <b>zero dependencies</b> · about 150 lines per language</div>
+    </div>
+  </section>
+
+  <!-- B3 -->
+  <section class="beat" id="b3">
+    <div id="bindcard">
+      <div class="lbl">Step 1 · bind</div>
+      <div id="qrbox"><img src="x_en_qr.png" alt="QR"></div>
+      <div id="uriline" class="mono">
+        <div>otpauth://totp/MySite:user@example.com</div>
+        <div>&nbsp;&nbsp;?<b>secret=JBSWY3DPEHPK3PXP</b>&amp;issuer=MySite</div>
+        <div>&nbsp;&nbsp;&amp;period=30&amp;digits=6&amp;algorithm=SHA1</div>
+      </div>
+    </div>
+    <div id="phone">
+      <div class="scr">
+        <div class="t">Authenticator</div>
+        <div class="iss">MySite · user@example.com</div>
+        <div class="code" id="pcode">139 604</div>
+        <div class="ring" id="ring"><i id="left">28</i></div>
+      </div>
+    </div>
+    <div id="digits">
+      <div class="d" id="d1" data-v="1">1</div><div class="d" id="d2" data-v="3">3</div><div class="d" id="d3" data-v="9">9</div>
+      <div class="d" id="d4" data-v="6">6</div><div class="d" id="d5" data-v="0">0</div><div class="d" id="d6" data-v="4">4</div>
+    </div>
+    <div id="verdict"></div>
+  </section>
+
+  <!-- B4 -->
+  <section class="beat" id="b4">
+    <div id="langwrap">
+      <h2>One algorithm. <em>Six languages.</em></h2>
+      <div id="chips">
+        <div class="chip" id="c1">PYTHON</div><div class="chip" id="c2">NODE</div><div class="chip" id="c3">GO</div>
+        <div class="chip" id="c4">JAVA</div><div class="chip" id="c5">PHP</div><div class="chip" id="c6">RUBY</div>
+      </div>
+      <div id="langfoot">Standard library only · one shared test-vector suite · <b>42 assertions</b></div>
+    </div>
+  </section>
+
+  <!-- B5 -->
+  <section class="beat" id="b5">
+    <div id="end">
+      <div class="name">minitotp</div>
+      <div class="sub">TOTP two-factor you can paste into a backend</div>
+      <div class="url mono">MIT · github.com/Andy8-jing/minitotp</div>
+      <div class="tiny">works with any standard authenticator app (Google Authenticator, 1Password, Aegis …)</div>
+    </div>
+  </section>
+</div>
+
+<script>
+// ── 渲染约定（与 s1/s4 一致）：?t=秒 指定时刻，关掉过渡，纯函数式按 t 计算不透明度 ──
+const Q = new URLSearchParams(location.search);
+const FORCE = Q.has('t') ? parseFloat(Q.get('t')) : null;
+if (FORCE !== null){ const st=document.createElement('style'); st.textContent='*{transition:none !important}'; document.head.appendChild(st); }
+const el = id => document.getElementById(id);
+
+// 淡入淡出：t 在 [a,b] 内为 1，边缘 fade 秒过渡
+function A(t,a,b,fade){ fade=fade||0.45;
+  if(t<a-fade||t>b+fade) return 0;
+  if(t<a) return (t-(a-fade))/fade;
+  if(t>b) return 1-(t-b)/fade;
+  return 1;
+}
+function show(node,v){ node.style.opacity = v.toFixed(3); node.style.display = v<=0.001 ? 'none':'block'; }
+
+// 时间轴（总长 100s）
+// 时间轴按英文旁白实测时长对齐（a1 15.0s / a2 27.7s / a3 25.0s / a4 9.0s / a5 5.1s）
+const T = {
+  b1:[0,16.6], b2:[16.6,45.0], b3:[45.0,76.0], b4:[76.0,88.2], b5:[88.2,100],
+  leak:9.4,
+  l1:20.3, l2:23.0, l3:26.5, l4:30.2,
+  phoneOn:48.0, digitsOn:61.0,
+  okAt:63.6, badAt:66.6,
+  chips:[78.4,79.2,80.0,80.8,81.6,82.4]
+};
+
+function render(t){
+  // 大段落
+  show(el('b1'), A(t, T.b1[0], T.b1[1], .6));
+  show(el('b2'), A(t, T.b2[0], T.b2[1], .6));
+  show(el('b3'), A(t, T.b3[0], T.b3[1], .6));
+  show(el('b4'), A(t, T.b4[0], T.b4[1], .6));
+  show(el('b5'), A(t, T.b5[0], T.b5[1]+1, .8));
+
+  // B1 leak 提示
+  show(el('leak'), A(t, T.leak, T.b1[1]-0.6, .5));
+
+  // B2 逐行高亮：当前行高亮，已讲过的保持微亮
+  const on = [T.l1,T.l2,T.l3,T.l4];
+  for(let i=0;i<4;i++){
+    const ln = el('l'+(i+1));
+    const active = t>=on[i] && (i===3 || t<on[i+1]);
+    ln.classList.toggle('hl', active);
+  }
+
+  // B3 手机 / 验证码 / 结论
+  const pv = A(t, T.phoneOn, T.b3[1], .6);
+  const ph = el('phone');
+  ph.style.opacity = pv.toFixed(3);
+  ph.style.display = pv<=0.001?'none':'block';
+  ph.style.transform = 'translateX(' + ((1-pv)*50).toFixed(1) + 'px)';
+
+  // 倒计时环（视觉用，10 秒一圈）
+  if (t>=T.phoneOn){
+    const cycle = (t % 10) / 10;
+    el('ring').style.setProperty('--p', (100-cycle*100).toFixed(0)+'%');
+    el('left').textContent = String(Math.max(0, Math.ceil(30-cycle*30)));
+  }
+
+  const dv = A(t, T.digitsOn, T.b3[1], .5);
+  const dg = el('digits');
+  dg.style.opacity = dv.toFixed(3);
+  dg.style.display = dv<=0.001?'none':'flex';
+  // 逐位填入
+  for(let i=0;i<6;i++){
+    const d = el('d'+(i+1));
+    const filled = t >= T.digitsOn + i*0.28;
+    d.textContent = filled ? d.dataset.v : '';
+    d.style.borderColor = filled ? 'rgba(79,209,255,.75)' : 'rgba(120,180,255,.3)';
+  }
+
+  // 结论：先绿后红
+  const vd = el('verdict');
+  if (t>=T.okAt && t<T.badAt){
+    vd.textContent = '✓ Verified — code accepted';
+    vd.style.color = '#8ef0c2';
+    vd.style.background = 'rgba(55,230,163,.12)';
+    vd.style.border = '1px solid rgba(55,230,163,.55)';
+    show(vd, A(t, T.okAt, T.badAt-0.1, .4));
+  } else if (t>=T.badAt){
+    vd.textContent = '✗ Same code again — rejected';
+    vd.style.color = '#ffd7d7';
+    vd.style.background = 'rgba(255,107,107,.12)';
+    vd.style.border = '1px solid rgba(255,107,107,.5)';
+    show(vd, A(t, T.badAt, T.b3[1]-0.2, .4));
+  } else {
+    show(vd, 0);
+  }
+
+  // B4 语言逐一点亮
+  for(let i=0;i<6;i++) el('c'+(i+1)).classList.toggle('on', t>=T.chips[i]);
+}
+
+// 逐帧截图的钩子：window.__setT(秒) 直接定格到某一时刻（playwright 调用）
+let FORCE_T = FORCE;
+window.__setT = function(t){ FORCE_T = t; render(t); return t; };
+
+function loop(){
+  const t = FORCE_T !== null ? FORCE_T : (performance.now()/1000);
+  render(t);
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
