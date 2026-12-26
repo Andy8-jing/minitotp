@@ -1,0 +1,17 @@
+# 打包/归档口径：GitHub 的 archive(zipball/tarball) 会遵守 export-ignore，
+# 而 Packagist 的 dist 正是 https://api.github.com/repos/<owner>/<repo>/zipball/<sha>。
+# 因此这里排除与 PHP 包无关的内容，避免 composer 用户白下教程视频素材、演示站和其它语言 SDK。
+# 注意：本文件只影响归档，不影响 git 跟踪、clone 或各语言自己的包（gem/npm/pypi 各有自己的 files 口径）。
+
+/minitotp-tutorial export-ignore
+/docs export-ignore
+/TOTP-SDK/demo-site export-ignore
+/TOTP-SDK/docs export-ignore
+/TOTP-SDK/sdk/python export-ignore
+/TOTP-SDK/sdk/nodejs export-ignore
+/TOTP-SDK/sdk/go export-ignore
+/TOTP-SDK/sdk/java export-ignore
+/TOTP-SDK/sdk/ruby export-ignore
+/TOTP-SDK/sdk/check-vectors.py export-ignore
+/.gitattributes export-ignore
+/.gitignore export-ignore
