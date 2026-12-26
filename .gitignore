@@ -1,5 +1,6 @@
 # 依赖
 node_modules/
+vendor/
 
 # 日志与临时文件
 *.log
@@ -29,6 +30,9 @@ minitotp-tutorial/assets/
 minitotp-tutorial/demo-clips/
 minitotp-tutorial/演示工程.zip
 minitotp-tutorial/graphics/s1_title.png
+
+# 打包产物：gem 与 jar（保持在源码树外）
+*.gem
 
 # Java 构建产物（sdk/java）
 TOTP-SDK/sdk/java/target/

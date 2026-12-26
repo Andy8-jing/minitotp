@@ -1,0 +1,30 @@
+{
+  "name": "andy8-jing/minitotp",
+  "description": "TOTP (RFC 6238) 二次验证 SDK：生成密钥、otpauth URI、校验动态码与一次性恢复码，零依赖",
+  "type": "library",
+  "license": "MIT",
+  "keywords": ["totp", "2fa", "otpauth", "rfc6238", "hotp", "recovery-codes", "security"],
+  "homepage": "https://github.com/Andy8-jing/minitotp",
+  "authors": [
+    {
+      "name": "Andy Jing",
+      "homepage": "https://github.com/Andy8-jing"
+    }
+  ],
+  "support": {
+    "issues": "https://github.com/Andy8-jing/minitotp/issues",
+    "source": "https://github.com/Andy8-jing/minitotp/tree/main/TOTP-SDK/sdk/php",
+    "docs": "https://github.com/Andy8-jing/minitotp/blob/main/TOTP-SDK/docs/php.md"
+  },
+  "require": {
+    "php": ">=8.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "Minitotp\\": "TOTP-SDK/sdk/php/src/"
+    }
+  },
+  "scripts": {
+    "test": "php TOTP-SDK/sdk/php/test/check-vectors.php"
+  }
+}

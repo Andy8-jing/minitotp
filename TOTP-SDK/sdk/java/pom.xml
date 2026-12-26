@@ -50,4 +50,72 @@
       </plugin>
     </plugins>
   </build>
+
+  <!-- 发布到 Maven Central（Sonatype Central Portal）。
+       日常构建跑 `mvn package` 不受影响；只有显式 -Prelease 才启用签名与上传。
+       前置：① central.sonatype.com 上验证命名空间 io.github.andy8jing
+             ② 本机有 GPG 私钥，且 ~/.m2/settings.xml 里 server id=central 配 Portal 的 user token
+       命令：mvn -Prelease deploy -->
+  <profiles>
+    <profile>
+      <id>release</id>
+      <build>
+        <plugins>
+          <!-- Central 要求同时上传源码包与 javadoc 包 -->
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-source-plugin</artifactId>
+            <version>3.3.1</version>
+            <executions>
+              <execution>
+                <id>attach-sources</id>
+                <goals><goal>jar-no-fork</goal></goals>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-javadoc-plugin</artifactId>
+            <version>3.10.1</version>
+            <configuration>
+              <!-- 源码是中文注释 + 无完整 Javadoc，关掉 doclint，否则 -Prelease 会被规则卡住 -->
+              <doclint>none</doclint>
+              <quiet>true</quiet>
+            </configuration>
+            <executions>
+              <execution>
+                <id>attach-javadocs</id>
+                <goals><goal>jar</goal></goals>
+              </execution>
+            </executions>
+          </plugin>
+          <!-- Central 强制要求 GPG 签名 -->
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-gpg-plugin</artifactId>
+            <version>3.2.7</version>
+            <executions>
+              <execution>
+                <id>sign-artifacts</id>
+                <phase>verify</phase>
+                <goals><goal>sign</goal></goals>
+              </execution>
+            </executions>
+          </plugin>
+          <!-- 新版上传通道：打包成 bundle 传到 Central Portal，再在网页/接口点发布 -->
+          <plugin>
+            <groupId>org.sonatype.central</groupId>
+            <artifactId>central-publishing-maven-plugin</artifactId>
+            <version>0.7.0</version>
+            <extensions>true</extensions>
+            <configuration>
+              <publishingServerId>central</publishingServerId>
+              <!-- false：上传后停在 Portal 里等人确认，不自动对外发布 -->
+              <autoPublish>false</autoPublish>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>
