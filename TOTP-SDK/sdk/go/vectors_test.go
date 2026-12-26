@@ -31,6 +31,24 @@ type vectors struct {
 		Account string `json:"account"`
 		URI     string `json:"uri"`
 	} `json:"uri_cases"`
+	Recovery struct {
+		Alphabet   string `json:"alphabet"`
+		CodeLength int    `json:"code_length"`
+		CodeCount  int    `json:"code_count"`
+		Normalize  []struct {
+			Input      string `json:"input"`
+			Normalized string `json:"normalized"`
+		} `json:"normalize"`
+		Hash []struct {
+			Code      string `json:"code"`
+			SHA256Hex string `json:"sha256_hex"`
+		} `json:"hash"`
+		Verify []struct {
+			Input        string   `json:"input"`
+			Hashes       []string `json:"hashes"`
+			MatchedIndex *int     `json:"matched_index"`
+		} `json:"verify"`
+	} `json:"recovery"`
 }
 
 func loadVectors(t *testing.T) *vectors {
@@ -140,5 +158,66 @@ func TestSharedURIParity(t *testing.T) {
 		if got != c.URI {
 			t.Errorf("%s:%s\n got  %s\n want %s", c.Issuer, c.Account, got, c.URI)
 		}
+	}
+}
+
+// 恢复码：字符集 / 长度 / 规范化 / 哈希 / 命中判定，六语言必须逐字节一致
+func TestSharedRecoveryCodes(t *testing.T) {
+	v := loadVectors(t)
+	r := v.Recovery
+	if r.Alphabet == "" {
+		t.Fatal("向量文件缺 recovery 段")
+	}
+	if RecoveryAlphabet != r.Alphabet {
+		t.Errorf("字符集不一致: got %s want %s", RecoveryAlphabet, r.Alphabet)
+	}
+	if RecoveryCodeLength != r.CodeLength || RecoveryCodeCount != r.CodeCount {
+		t.Errorf("长度/个数不一致: got %d/%d want %d/%d",
+			RecoveryCodeLength, RecoveryCodeCount, r.CodeLength, r.CodeCount)
+	}
+	for _, c := range r.Normalize {
+		if got := NormalizeRecoveryCode(c.Input); got != c.Normalized {
+			t.Errorf("normalize %q got %q want %q", c.Input, got, c.Normalized)
+		}
+	}
+	for _, c := range r.Hash {
+		if got := HashRecoveryCode(c.Code); got != c.SHA256Hex {
+			t.Errorf("hash %s got %s want %s", c.Code, got, c.SHA256Hex)
+		}
+	}
+	for _, c := range r.Verify {
+		got, ok := VerifyRecoveryCode(c.Input, c.Hashes)
+		want, wantOK := "", false
+		if c.MatchedIndex != nil {
+			want, wantOK = c.Hashes[*c.MatchedIndex], true
+		}
+		if got != want || ok != wantOK {
+			t.Errorf("verify %q got (%q,%v) want (%q,%v)", c.Input, got, ok, want, wantOK)
+		}
+	}
+	codes, err := GenerateRecoveryCodes(0, 0)
+	if err != nil {
+		t.Fatalf("生成失败: %v", err)
+	}
+	if len(codes) != r.CodeCount {
+		t.Errorf("生成个数 %d want %d", len(codes), r.CodeCount)
+	}
+	seen := map[string]bool{}
+	for _, c := range codes {
+		if len(c) != r.CodeLength {
+			t.Errorf("码长 %d want %d: %s", len(c), r.CodeLength, c)
+		}
+		for _, ch := range c {
+			if !strings.ContainsRune(r.Alphabet, ch) {
+				t.Errorf("码含非法字符 %q: %s", ch, c)
+			}
+		}
+		if seen[c] {
+			t.Errorf("生成出现重复码: %s", c)
+		}
+		seen[c] = true
+	}
+	if _, ok := VerifyRecoveryCode(codes[3], HashRecoveryCodes(codes)); !ok {
+		t.Error("批量哈希后自校验失败")
 	}
 }

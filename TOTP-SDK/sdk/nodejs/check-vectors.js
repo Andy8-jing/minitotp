@@ -60,6 +60,29 @@ for (const c of VEC.uri_cases || []) {
   check(`uri ${c.issuer}:${c.account}`, m.buildOtpauthUri(c.issuer, c.account, S), c.uri);
 }
 
+// ⑧ 恢复码（字符集 / 长度 / 规范化 / 哈希 / 命中判定，六语言必须逐字节一致）
+const R = VEC.recovery;
+check("recovery 字符集", m.RECOVERY_ALPHABET, R.alphabet);
+check("recovery 码长", m.RECOVERY_CODE_LENGTH, R.code_length);
+check("recovery 每组个数", m.RECOVERY_CODE_COUNT, R.code_count);
+for (const c of R.normalize) {
+  check(`recovery normalize ${JSON.stringify(c.input.slice(0, 14))}`, m.normalizeRecoveryCode(c.input), c.normalized);
+}
+for (const c of R.hash) {
+  check(`recovery hash ${c.code}`, m.hashRecoveryCode(c.code), c.sha256_hex);
+}
+for (const c of R.verify) {
+  const got = m.verifyRecoveryCode(c.input, c.hashes);
+  const want = c.matched_index === null ? null : c.hashes[c.matched_index];
+  check(`recovery verify ${JSON.stringify(c.input.slice(0, 14))}`, got, want);
+}
+const rcodes = m.generateRecoveryCodes();
+check("recovery 生成个数", rcodes.length, R.code_count);
+check("recovery 生成码长", rcodes.every(x => x.length === R.code_length), true);
+check("recovery 生成字符集", rcodes.every(x => [...x].every(ch => R.alphabet.includes(ch))), true);
+check("recovery 生成不重复", new Set(rcodes).size, R.code_count);
+check("recovery 批量哈希后自校验", m.verifyRecoveryCode(rcodes[3], m.hashRecoveryCodes(rcodes)) !== null, true);
+
 console.log();
 if (fail === 0) { console.log(`✅ ${total} 项全部通过`); process.exit(0); }
 console.log(`❌ ${fail}/${total} 项失败`); process.exit(1);

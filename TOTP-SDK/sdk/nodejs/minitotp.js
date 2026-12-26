@@ -95,4 +95,71 @@ function verifyCode(inputCode, secretB32, window = 1, period = 30, digits = 6, n
   return false;
 }
 
-module.exports = { generateSecret, buildOtpauthUri, generateQrSvg, calcTOTP, verifyCode };
+// ── 恢复码（一次性备用码）──────────────────────────────────────────────
+// 口径与 Python / Go / Ruby / Java / PHP 版逐字节一致，共用 test-vectors.json 的 recovery 段。
+// 字符集 31 位：去掉 0/O/1/I/L 这些手抄易错字符；10 位码 ≈ 49.6 bit 熵；10 个一组。
+const RECOVERY_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+const RECOVERY_CODE_LENGTH = 10;
+const RECOVERY_CODE_COUNT = 10;
+
+/** 规范化用户输入的恢复码：去掉空格和连字符、统一大写。 */
+function normalizeRecoveryCode(code) {
+  return String(code).toUpperCase().replace(/[ \-\t\r\n]/g, "");
+}
+
+/** 恢复码 → SHA-256 十六进制（64 字符），这是唯一允许入库的形态。 */
+function hashRecoveryCode(code) {
+  return crypto.createHash("sha256").update(normalizeRecoveryCode(code), "utf8").digest("hex");
+}
+
+/** 批量哈希：绑定成功时把 generateRecoveryCodes() 的结果直接落库用。 */
+function hashRecoveryCodes(codes) {
+  return codes.map(hashRecoveryCode);
+}
+
+/** 生成 count 个 length 位恢复码（加密安全随机，拒绝采样避开取模偏置）。 */
+function generateRecoveryCodes(count = RECOVERY_CODE_COUNT, length = RECOVERY_CODE_LENGTH) {
+  const codes = [];
+  for (let i = 0; i < count; i++) {
+    let s = "";
+    while (s.length < length) {
+      const b = crypto.randomBytes(1)[0];
+      if (b < 248) s += RECOVERY_ALPHABET[b % 31]; // 248 = 31*8，完整区间才取
+    }
+    codes.push(s);
+  }
+  return codes;
+}
+
+/**
+ * 校验恢复码；命中则返回 storedHashes 里那一条（调用方据此标 used_at），否则 null。
+ * 返回命中的哈希而不是 true：恢复码一次性，调用方需要知道作废哪一行。
+ */
+function verifyRecoveryCode(inputCode, storedHashes) {
+  if (!inputCode || !storedHashes || !storedHashes.length) return null;
+  const h = Buffer.from(hashRecoveryCode(inputCode), "hex");
+  let matched = null;
+  for (const stored of storedHashes) {
+    if (!stored) continue;
+    const cand = Buffer.from(String(stored).toLowerCase(), "hex");
+    // 常数时间比较，避免按字节短路泄露命中位置
+    if (cand.length === h.length && crypto.timingSafeEqual(cand, h)) matched = stored;
+  }
+  return matched;
+}
+
+module.exports = {
+  generateSecret,
+  buildOtpauthUri,
+  generateQrSvg,
+  calcTOTP,
+  verifyCode,
+  RECOVERY_ALPHABET,
+  RECOVERY_CODE_LENGTH,
+  RECOVERY_CODE_COUNT,
+  generateRecoveryCodes,
+  hashRecoveryCode,
+  hashRecoveryCodes,
+  normalizeRecoveryCode,
+  verifyRecoveryCode,
+};

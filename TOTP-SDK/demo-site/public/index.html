@@ -92,6 +92,20 @@
     <div class="result" id="result"></div>
   </div>
 
+  <div class="card">
+    <h3>④ 恢复码（绑定成功页必须给）</h3>
+    <p class="tip">只有 TOTP 没有恢复码：用户丢手机、或换机没导出密钥，密码是对的也进不去。所以绑定成功的那一刻要同时给一组<b>一次性恢复码</b>。</p>
+    <div id="recoveryBox" style="display:none">
+      <p class="tip">下面这 10 个码<b>只显示这一次</b>，服务端只存 SHA-256（本页演示把哈希放在内存里，不落任何存储）：</p>
+      <div class="secret" id="recoveryList" style="white-space:pre; line-height:1.7"></div>
+      <div style="margin-top:12px"><button onclick="copyRecovery()">复制全部</button></div>
+    </div>
+    <p class="tip" style="margin-top:18px">模拟登录：输入其中一个恢复码，命中即作废该条（每码只用一次）。</p>
+    <input id="rcode" maxlength="14" placeholder="例如 K7QM3XPD9R" autocomplete="off" />
+    <div style="margin-top:14px"><button onclick="verifyRecovery()">用恢复码登录</button></div>
+    <div class="result" id="rresult"></div>
+  </div>
+
   <div class="card mini-card">
     <h3>📱 配套：Mina令牌 微信小程序</h3>
     <p class="tip">Mina令牌 是一款 <b>微信小程序 TOTP 验证器</b>：扫码即可绑定你刚生成的二维码，离线生成 6 位动态验证码，无需联网。</p>
@@ -632,6 +646,7 @@ function bindStart() {
   document.getElementById("result").className = "result";
   document.getElementById("code").value = "";
   startLive();
+  renderRecovery();
 }
 
 async function tick() {
@@ -661,6 +676,111 @@ async function verify() {
   el.textContent = ok ? "校验成功 ✓" : "验证码错误或已过期";
   el.className = "result " + (ok ? "ok" : "fail");
 }
+// ============ 恢复码（一次性备用码）============
+// 与 SDK 六语言实现同口径：31 位字符集（去掉 0/O/1/I/L）、10 位长、10 个一组；
+// 入库只存 normalize 之后的 SHA-256。基准是 TOTP-SDK/sdk/test-vectors.json 的 recovery 段。
+const RECOVERY_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+const RECOVERY_CODE_LENGTH = 10;
+const RECOVERY_CODE_COUNT = 10;
+
+let recoveryCodes = [];        // 明文：只存在于本次页面生命周期，刷新即丢（真实场景只给用户看一次）
+let recoveryHashes = [];       // 模拟"服务端只存哈希"
+const recoveryUsed = new Set();
+
+// 生成：拒绝采样避开 31 进制取模偏置（248 = 31 * 8，其余丢弃重抽）
+function generateRecoveryCodes(count = RECOVERY_CODE_COUNT, length = RECOVERY_CODE_LENGTH) {
+  const out = [];
+  for (let i = 0; i < count; i++) {
+    let s = "";
+    while (s.length < length) {
+      const b = new Uint8Array(1);
+      crypto.getRandomValues(b);
+      if (b[0] < 248) s += RECOVERY_ALPHABET[b[0] % 31];
+    }
+    out.push(s);
+  }
+  return out;
+}
+
+// 规范化用户输入：去掉空格和连字符、统一大写
+function normalizeRecoveryCode(code) {
+  return String(code || "").toUpperCase().replace(/[ \-\t\r\n]/g, "");
+}
+
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function renderRecovery() {
+  recoveryCodes = generateRecoveryCodes();
+  recoveryHashes = [];
+  recoveryUsed.clear();
+  for (const c of recoveryCodes) {
+    recoveryHashes.push(await sha256Hex(normalizeRecoveryCode(c)));
+  }
+  paintRecoveryList();
+  document.getElementById("recoveryBox").style.display = "block";
+  const r = document.getElementById("rresult");
+  r.textContent = "";
+  r.className = "result";
+  document.getElementById("rcode").value = "";
+}
+
+function paintRecoveryList() {
+  const el = document.getElementById("recoveryList");
+  el.innerHTML = "";
+  recoveryCodes.forEach((code, i) => {
+    const used = recoveryUsed.has(recoveryHashes[i]);
+    const line = document.createElement("div");
+    line.textContent = code + (used ? "  ✔ 已使用" : "");
+    if (used) {
+      line.style.opacity = "0.45";
+      line.style.textDecoration = "line-through";
+    }
+    el.appendChild(line);
+  });
+}
+
+async function verifyRecovery() {
+  const el = document.getElementById("rresult");
+  const input = document.getElementById("rcode").value;
+  if (!recoveryHashes.length) {
+    el.textContent = "请先点「生成绑定二维码」，恢复码在绑定成功时生成";
+    el.className = "result fail";
+    return;
+  }
+  const h = await sha256Hex(normalizeRecoveryCode(input));
+  const idx = recoveryHashes.indexOf(h);
+  if (idx < 0) {
+    el.textContent = "恢复码无效";
+    el.className = "result fail";
+    return;
+  }
+  if (recoveryUsed.has(h)) {
+    el.textContent = "这个恢复码已经用过了，每个只能用一次";
+    el.className = "result fail";
+    return;
+  }
+  recoveryUsed.add(h);
+  paintRecoveryList();
+  const left = recoveryHashes.length - recoveryUsed.size;
+  el.textContent = "恢复码验证通过 ✓ 已作废第 " + (idx + 1) + " 个，还剩 " + left + " 个";
+  el.className = "result ok";
+  document.getElementById("rcode").value = "";
+}
+
+function copyRecovery() {
+  const text = recoveryCodes.join("\n");
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => {
+      const el = document.getElementById("rresult");
+      el.textContent = "已复制 10 个恢复码，请立刻存到安全的地方";
+      el.className = "result ok";
+    });
+  }
+}
+
   </script>
 </body>
 </html>

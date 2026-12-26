@@ -82,6 +82,30 @@ foreach ($vec['uri_cases'] ?? [] as $c) {
         Totp::buildOtpauthUri($c['issuer'], $c['account'], $S), $c['uri']);
 }
 
+// ⑧ 恢复码（字符集 / 长度 / 规范化 / 哈希 / 命中判定，六语言必须逐字节一致）
+$R = $vec['recovery'];
+check('recovery 字符集', Totp::RECOVERY_ALPHABET, $R['alphabet']);
+check('recovery 码长', Totp::RECOVERY_CODE_LENGTH, $R['code_length']);
+check('recovery 每组个数', Totp::RECOVERY_CODE_COUNT, $R['code_count']);
+foreach ($R['normalize'] as $c) {
+    check('recovery normalize ' . substr($c['input'], 0, 14),
+        Totp::normalizeRecoveryCode($c['input']), $c['normalized']);
+}
+foreach ($R['hash'] as $c) {
+    check('recovery hash ' . $c['code'], Totp::hashRecoveryCode($c['code']), $c['sha256_hex']);
+}
+foreach ($R['verify'] as $c) {
+    $got = Totp::verifyRecoveryCode($c['input'], $c['hashes']);
+    $want = $c['matched_index'] === null ? null : $c['hashes'][$c['matched_index']];
+    check('recovery verify ' . substr($c['input'], 0, 14), $got, $want);
+}
+$codes = Totp::generateRecoveryCodes();
+check('recovery 生成个数', count($codes), $R['code_count']);
+check('recovery 生成码长', count(array_filter($codes, fn ($x) => strlen($x) === $R['code_length'])), $R['code_count']);
+check('recovery 生成字符集', count(array_filter($codes, fn ($x) => preg_match('/^[' . $R['alphabet'] . ']+$/', $x) === 1)), $R['code_count']);
+check('recovery 生成不重复', count(array_unique($codes)), $R['code_count']);
+check('recovery 批量哈希后自校验', Totp::verifyRecoveryCode($codes[3], Totp::hashRecoveryCodes($codes)) !== null, true);
+
 echo "\n";
 if ($fail === 0) {
     echo "✅ {$total} 项全部通过\n";

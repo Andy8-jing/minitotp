@@ -60,7 +60,7 @@ TOTP-SDK/
     └── public/
         └── index.html      # 演示页面（生成二维码 + 校验）
 └── docs/
-    ├── integrate.md        # 接入总览：三个字段 / 绑定三态 / 防重放 / 安全建议（唯一口径）
+    ├── integrate.md        # 接入总览：三个字段 / 绑定三态 / 防重放 / 恢复码 / 安全建议（唯一口径）
     ├── python.md           # ↓ 每种语言一页，含可复制的「AI 快速集成」提示词
     ├── nodejs.md
     ├── go.md
@@ -80,7 +80,7 @@ TOTP-SDK/
 | PHP | [docs/php.md](docs/php.md) | 🧪 0.3.0 已实现（未发 Packagist） |
 | Ruby | [docs/ruby.md](docs/ruby.md) | 🧪 0.3.0 已实现（gem 未发布） |
 
-> 与语言无关的东西（三个数据库字段、绑定三态、防重放、安全建议）只在 [docs/integrate.md](docs/integrate.md) 写一次，各语言页只写自己那部分。
+> 与语言无关的东西（三个数据库字段、绑定三态、防重放、恢复码、安全建议）只在 [docs/integrate.md](docs/integrate.md) 写一次，各语言页只写自己那部分。
 
 ## 核心 API（三语言一致）
 
@@ -91,6 +91,20 @@ TOTP-SDK/
 | `generateQrSvg(uri)` | 生成二维码 SVG 文本 |
 | `calcTOTP(secret, ts, period, digits)` | 计算动态验证码（内部） |
 | `verifyCode(code, secret, window=1, ...)` | 校验验证码（容错 ±window 时间片） |
+
+## 恢复码（绑定成功页必须给）
+
+只有 TOTP 没有恢复码，用户丢手机 / 换机没导出密钥就再也进不去。SDK 直接提供生成、哈希、校验，落库只存哈希：
+
+| 函数 | 作用 |
+|---|---|
+| `generateRecoveryCodes(count=10, length=10)` | 生成一次性恢复码（31 位字符集，去掉 0/O/1/I/L） |
+| `hashRecoveryCodes(codes)` | 批量 SHA-256，绑定成功时直接落库 |
+| `hashRecoveryCode(code)` | 单条 SHA-256 |
+| `normalizeRecoveryCode(code)` | 去空格/连字符、统一大写 |
+| `verifyRecoveryCode(input, hashes)` | 命中返回那条哈希（用于标 `used_at`），否则空 |
+
+表结构与配套规则（一次性、限流、登录页入口）见 [docs/integrate.md 第 5 节](docs/integrate.md)。
 
 ## 快速接入（后端）
 

@@ -68,6 +68,31 @@ VEC["uri_cases"].to_a.each do |c|
         Minitotp.build_otpauth_uri(c["issuer"], c["account"], S), c["uri"])
 end
 
+# ⑧ 恢复码（字符集 / 长度 / 规范化 / 哈希 / 命中判定，六语言必须逐字节一致）
+R = VEC["recovery"]
+check("recovery 字符集", Minitotp::RECOVERY_ALPHABET, R["alphabet"])
+check("recovery 码长", Minitotp::RECOVERY_CODE_LENGTH, R["code_length"])
+check("recovery 每组个数", Minitotp::RECOVERY_CODE_COUNT, R["code_count"])
+R["normalize"].each do |c|
+  check("recovery normalize #{c['input'][0, 14].inspect}",
+        Minitotp.normalize_recovery_code(c["input"]), c["normalized"])
+end
+R["hash"].each do |c|
+  check("recovery hash #{c['code']}", Minitotp.hash_recovery_code(c["code"]), c["sha256_hex"])
+end
+R["verify"].each do |c|
+  got  = Minitotp.verify_recovery_code(c["input"], c["hashes"])
+  want = c["matched_index"].nil? ? nil : c["hashes"][c["matched_index"]]
+  check("recovery verify #{c['input'][0, 14].inspect}", got, want)
+end
+codes = Minitotp.generate_recovery_codes
+check("recovery 生成个数", codes.length, R["code_count"])
+check("recovery 生成码长", codes.all? { |x| x.length == R["code_length"] }, true)
+check("recovery 生成字符集", codes.all? { |x| x.chars.all? { |ch| R["alphabet"].include?(ch) } }, true)
+check("recovery 生成不重复", codes.uniq.length, R["code_count"])
+check("recovery 批量哈希后自校验",
+      !Minitotp.verify_recovery_code(codes[3], Minitotp.hash_recovery_codes(codes)).nil?, true)
+
 puts
 if $fail.zero?
   puts "✅ #{$total} 项全部通过"

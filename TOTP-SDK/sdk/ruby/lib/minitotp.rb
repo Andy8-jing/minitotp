@@ -6,7 +6,7 @@ require "openssl"
 require "securerandom"
 
 module Minitotp
-  VERSION = "0.3.0".freeze
+  VERSION = "0.4.0".freeze
   ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".freeze
   INDEX = {}.tap { |h| ALPHABET.each_char.with_index { |c, i| h[c] = i } }.freeze
 
@@ -52,6 +52,64 @@ module Minitotp
   def b32decode(str)
     bits = str.to_s.upcase.gsub(/[^A-Z2-7]/, "").chars.map { |c| format("%05b", INDEX[c]) }.join
     [bits[0, bits.length - bits.length % 8]].pack("B*")
+  end
+
+  # ── 恢复码（一次性备用码）────────────────────────────────────────────
+  # 口径与 Python / Node / Go / Java / PHP 版逐字节一致，共用 sdk/test-vectors.json 的 recovery 段。
+  # 字符集 31 位：去掉 0/O/1/I/L 这些手抄易错字符；10 位码 ≈ 49.6 bit 熵；10 个一组。
+  RECOVERY_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ".freeze
+  RECOVERY_CODE_LENGTH = 10
+  RECOVERY_CODE_COUNT = 10
+
+  # 规范化用户输入的恢复码：去掉空格和连字符、统一大写。
+  def normalize_recovery_code(code)
+    code.to_s.upcase.gsub(/[ \-\t\r\n]/, "")
+  end
+
+  # 恢复码 → SHA-256 十六进制（64 字符），这是唯一允许入库的形态。
+  def hash_recovery_code(code)
+    OpenSSL::Digest::SHA256.hexdigest(normalize_recovery_code(code))
+  end
+
+  # 批量哈希：绑定成功时把 generate_recovery_codes 的结果直接落库用。
+  def hash_recovery_codes(codes)
+    codes.map { |c| hash_recovery_code(c) }
+  end
+
+  # 生成 count 个 length 位恢复码（加密安全随机）。
+  # 用拒绝采样避开取模偏置：31 不是 256 的约数，直接取模会让前几个字符概率偏高。
+  def generate_recovery_codes(count = RECOVERY_CODE_COUNT, length = RECOVERY_CODE_LENGTH)
+    count = RECOVERY_CODE_COUNT if count <= 0
+    length = RECOVERY_CODE_LENGTH if length <= 0
+    Array.new(count) do
+      out = +""
+      while out.length < length
+        b = SecureRandom.random_number(256)
+        out << RECOVERY_ALPHABET[b % 31] if b < 248   # 248 = 31*8，完整区间才取
+      end
+      out
+    end
+  end
+
+  # 校验恢复码；命中则返回 hashes 里那一条（调用方据此标 used_at），否则 nil。
+  # 返回命中的哈希而不是 true：恢复码是一次性的，调用方需要知道该作废哪一行。
+  def verify_recovery_code(input, hashes)
+    return nil if input.to_s.empty? || hashes.nil? || hashes.empty?
+
+    h = hash_recovery_code(input)
+    matched = nil
+    hashes.each do |stored|
+      next if stored.to_s.empty?
+
+      cand = stored.to_s.downcase
+      same = begin
+        OpenSSL.secure_compare(h, cand)          # 常数时间比较，OpenSSL 2.x+ 提供
+      rescue NoMethodError
+        h == cand
+      end
+      matched = stored if same
+    end
+    matched
   end
 
   # RFC3986 百分号转义（不用 CGI.escape：它把空格转成 "+"，验证器会解析错）

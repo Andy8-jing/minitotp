@@ -12,6 +12,16 @@ import os
 import sys
 
 from minitotp import generate_secret, build_otpauth_uri, calc_totp, verify_code
+from minitotp.recovery import (
+    ALPHABET as R_ALPHABET,
+    CODE_LENGTH as R_LEN,
+    CODE_COUNT as R_COUNT,
+    generate_recovery_codes,
+    hash_recovery_code,
+    hash_recovery_codes,
+    normalize_recovery_code,
+    verify_recovery_code,
+)
 from minitotp.base32 import b32encode, b32decode
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -71,6 +81,26 @@ check("uri 带 issuer/period/digits/algorithm",
 # ⑦ otpauth URI 逐字节一致（含空格、加号、中文——各语言转义口径必须相同）
 for c in VEC.get("uri_cases", []):
     check('uri %s:%s' % (c["issuer"], c["account"]), build_otpauth_uri(c["issuer"], c["account"], S), c["uri"])
+
+# ⑧ 恢复码（字符集 / 长度 / 规范化 / 哈希 / 命中判定，六语言必须逐字节一致）
+R = VEC["recovery"]
+check("recovery 字符集", R_ALPHABET, R["alphabet"])
+check("recovery 码长", R_LEN, R["code_length"])
+check("recovery 每组个数", R_COUNT, R["code_count"])
+for c in R["normalize"]:
+    check("recovery normalize %r" % c["input"][:14], normalize_recovery_code(c["input"]), c["normalized"])
+for c in R["hash"]:
+    check("recovery hash %s" % c["code"], hash_recovery_code(c["code"]), c["sha256_hex"])
+for c in R["verify"]:
+    got = verify_recovery_code(c["input"], c["hashes"])
+    want = None if c["matched_index"] is None else c["hashes"][c["matched_index"]]
+    check("recovery verify %r" % (c["input"][:14] or "(空)"), got, want)
+codes = generate_recovery_codes()
+check("recovery 生成个数", len(codes), R["code_count"])
+check("recovery 生成码长", all(len(x) == R["code_length"] for x in codes), True)
+check("recovery 生成字符集", all(ch in R["alphabet"] for x in codes for ch in x), True)
+check("recovery 生成不重复", len(set(codes)), R["code_count"])
+check("recovery 批量哈希后自校验", verify_recovery_code(codes[3], hash_recovery_codes(codes)) is not None, True)
 
 print("\n%s" % ("✅ %d 项全部通过" % total if fail == 0 else "❌ %d/%d 项失败" % (fail, total)))
 sys.exit(1 if fail else 0)

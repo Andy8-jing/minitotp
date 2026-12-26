@@ -25,6 +25,9 @@ https://github.com/Andy8-jing/minitotp/blob/main/TOTP-SDK/docs/php.md
    totp_secret    VARCHAR(128) NULL     -- base32 密钥，加密后存
    totp_enabled   TINYINT(1)  DEFAULT 0 -- 0 未绑定 / 1 已启用
    totp_last_step BIGINT      DEFAULT 0 -- 最近成功校验的时间步，防重放
+   另建表 user_recovery_codes(user_id, code_hash, used_at)：绑定成功页用
+   Totp::generateRecoveryCodes() 生成 10 个一次性恢复码，只把 Totp::hashRecoveryCodes() 的结果落库；
+   登录时 Totp::verifyRecoveryCode() 命中则标 used_at（恢复码只展示一次，不能替代密码）。
 4. 三个流程：
    ① 开启二次验证：Totp::generateSecret() → Totp::buildOtpauthUri() 出二维码，
       只写 totp_secret，totp_enabled 保持 0
@@ -102,7 +105,21 @@ PHP 特有的四个点：
 3. **`pack('J', $step)`** 是 64 位大端（PHP 5.6.3+ 才有）；基线 8.0 环境都是 64 位。
 4. **二维码不内置**：服务端用 `endroid/qr-code`，或把 URI 交给前端 `qrcode.js`。
 
-## 4. 落库怎么存（PHP 差异部分）
+## 4. 恢复码（绑定成功页必须给）
+
+绑定成功页必须同时给 10 个一次性恢复码，SDK 直接提供生成/哈希/校验，不用自己造：
+
+```php
+$codes = Totp::generateRecoveryCodes();                    // 默认 10 个 × 10 位
+$db->save($uid, Totp::hashRecoveryCodes($codes));          // 落库只存 SHA-256
+$hit = Totp::verifyRecoveryCode($input, $storedHashes);    // 命中返回那条 hash，否则 null
+```
+
+- 生成的明文码**只给用户看一次**，服务端只留哈希；丢了就重新生成一整组。
+- 命中后用返回的那条哈希把 `used_at` 标上，**只作废这一条**，不要整批清空。
+- 表结构与配套规则（一次性、限流、登录页入口）见 [integrate.md 第 5 节](integrate.md#5-恢复码绑定成功页必须给硬要求)。
+
+## 5. 落库怎么存（PHP 差异部分）
 
 字段定义看 [integrate.md 第 3 节](integrate.md#3-用户表三个字段唯一口径)。
 
@@ -129,7 +146,7 @@ function checkLogin(PDO $pdo, array $user, string $inputCode): bool
 - 用 `time()`，不要用 `microtime(true)`（浮点，`intdiv()` 会报 TypeError）。
 - 从库里读出来的 `totp_secret` 建议 `trim()`；本类解码时也会忽略空格和 `=`。
 
-## 5. 常见错误
+## 6. 常见错误
 
 | 现象 | 原因 | 解决 |
 |---|---|---|
@@ -140,9 +157,9 @@ function checkLogin(PDO $pdo, array $user, string $inputCode): bool
 | 密文被截断、老用户全挂 | 字段是 `VARCHAR(32)` | 用 `VARCHAR(128)` |
 | 报函数不存在 | PHP < 8.0 | 升级 PHP（本库用到 `str_contains`、`?int`） |
 
-## 6. 版本与仓库
+## 7. 版本与仓库
 
-- 版本：**0.3.0**（未发 Packagist；源码 `TOTP-SDK/sdk/php/`）
+- 版本：**0.4.0**（未发 Packagist；源码 `TOTP-SDK/sdk/php/`）
 - 文件：`src/Totp.php`（约 130 行）、`test/check-vectors.php`、`composer.json`
 - 测试：读 `TOTP-SDK/sdk/test-vectors.json`（与 Python / Node / Go / Ruby / Java 同一份基准），42 项全过
 - 仓库：[GitHub](https://github.com/Andy8-jing/minitotp) ｜ 国内镜像 [Gitee](https://gitee.com/andy_jing/minitotp)

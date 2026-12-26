@@ -24,6 +24,9 @@ https://github.com/Andy8-jing/minitotp/blob/main/TOTP-SDK/docs/python.md
    totp_secret    VARCHAR(128) NULL     -- base32 密钥，加密后存
    totp_enabled   TINYINT(1)  DEFAULT 0 -- 0 未绑定 / 1 已启用
    totp_last_step BIGINT      DEFAULT 0 -- 最近成功校验的时间步，防重放
+   另建表 user_recovery_codes(user_id, code_hash, used_at)：绑定成功页用
+   generate_recovery_codes() 生成 10 个一次性恢复码，只把 hash_recovery_codes() 的结果落库；
+   登录时 verify_recovery_code() 命中则标 used_at（恢复码只展示一次，不能替代密码）。
 4. 三个流程：
    ① 开启二次验证页：generate_secret() 生成密钥 → build_otpauth_uri() 出二维码，
       此时只写 totp_secret，totp_enabled 保持 0
@@ -63,7 +66,7 @@ print(code, verify_code(code, secret))                      # 形如 900524 True
 
 跑通这一小段，说明环境和算法都没问题，剩下的就是把它接到你的登录流程里。
 
-## 3. 五个函数
+## 3. 基础五个函数
 
 | 函数 | 参数 | 返回 | 作用 |
 |---|---|---|---|
@@ -77,7 +80,23 @@ print(code, verify_code(code, secret))                      # 形如 900524 True
 - Python 的时间参数叫 **`ts`**（Node 叫 `now`、Go 叫 `ts float64`），传错关键字会直接 `TypeError`。
 - `window=1` 是 ±30 秒；调大只是"容忍用户手慢"，不增加安全性。
 
-## 4. 落库怎么存（Python 差异部分）
+## 4. 恢复码（绑定成功页必须给）
+
+绑定成功页必须同时给 10 个一次性恢复码，SDK 直接提供生成/哈希/校验，不用自己造：
+
+```python
+from minitotp import generate_recovery_codes, hash_recovery_codes, verify_recovery_code
+
+codes = generate_recovery_codes()                       # ['K7QM3XPD9R', ...] 只在这一刻展示
+db.save(uid, hash_recovery_codes(codes))                # 落库只存 SHA-256，明文不落存储
+hit = verify_recovery_code(user_input, stored_hashes)   # 命中返回那条 hash，否则 None
+```
+
+- 生成的明文码**只给用户看一次**，服务端只留哈希；丢了就重新生成一整组。
+- 命中后用返回的那条哈希把 `used_at` 标上，**只作废这一条**，不要整批清空。
+- 表结构与配套规则（一次性、限流、登录页入口）见 [integrate.md 第 5 节](integrate.md#5-恢复码绑定成功页必须给硬要求)。
+
+## 5. 落库怎么存（Python 差异部分）
 
 字段定义看 [integrate.md 第 3 节](integrate.md#3-用户表三个字段唯一口径)，这里只说 Python 侧的写法。
 
@@ -105,7 +124,7 @@ def check_login(user, input_code):
 - `totp_last_step` 用 `BIGINT` 存 `int(ts // 30)`，不用存时间戳。
 - 想自己出二维码又不想装依赖：把 `uri` 交给前端 `qrcode.js` 渲染，效果一样。
 
-## 5. 常见错误
+## 6. 常见错误
 
 | 现象 | 原因 | 解决 |
 |---|---|---|
@@ -115,9 +134,9 @@ def check_login(user, input_code):
 | 换了服务器后老用户全部校验失败 | `totp_secret` 字段太短被截断，或加解密密钥换了 | 字段用 `VARCHAR(128)`；加密密钥要跟数据库一起备份 |
 | `TypeError: calc_totp() got an unexpected keyword argument 'now'` | 把 Node 的参数名记成 Python 了 | Python 用 `ts=` |
 
-## 6. 版本与仓库
+## 7. 版本与仓库
 
-- 版本：**0.2.1**（PyPI：`pip install minitotp`）
+- 版本：**0.4.0**（PyPI 上仍是 0.2.1，恢复码 API 待发布）
 - 源码：`TOTP-SDK/sdk/python/`（核心 `core.py` 68 行，`base32.py` 自实现）
 - 自检：`cd TOTP-SDK/sdk && PYTHONPATH=python python3 check-vectors.py`（读 `sdk/test-vectors.json`）
 - 仓库：[GitHub](https://github.com/Andy8-jing/minitotp) ｜ 国内镜像 [Gitee](https://gitee.com/andy_jing/minitotp)

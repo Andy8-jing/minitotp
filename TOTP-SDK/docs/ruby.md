@@ -25,6 +25,9 @@ https://github.com/Andy8-jing/minitotp/blob/main/TOTP-SDK/docs/ruby.md
    totp_secret    VARCHAR(128) NULL     -- base32 密钥，加密后存
    totp_enabled   TINYINT(1)  DEFAULT 0 -- 0 未绑定 / 1 已启用
    totp_last_step BIGINT      DEFAULT 0 -- 最近成功校验的时间步，防重放
+   另建表 user_recovery_codes(user_id, code_hash, used_at)：绑定成功页用
+   Minitotp.generate_recovery_codes 生成 10 个一次性恢复码，只把 hash_recovery_codes 的结果落库；
+   登录时 verify_recovery_code 命中则标 used_at（恢复码只展示一次，不能替代密码）。
 4. 三个流程：
    ① 开启二次验证：Minitotp.generate_secret → Minitotp.build_otpauth_uri 出二维码，
       只写 totp_secret，totp_enabled 保持 0
@@ -94,7 +97,21 @@ Ruby 特有的三个点：
 2. **`OpenSSL::HMAC.digest` 直接返回二进制**，别用 `hexdigest`（那会变成 40 位十六进制字符串）。
 3. **二维码不内置**：服务端出图用 `rqrcode` gem，或把 URI 交给前端 `qrcode.js`。
 
-## 4. 落库怎么存（Ruby 差异部分）
+## 4. 恢复码（绑定成功页必须给）
+
+绑定成功页必须同时给 10 个一次性恢复码，SDK 直接提供生成/哈希/校验，不用自己造：
+
+```ruby
+codes = Minitotp.generate_recovery_codes                   # 默认 10 个 × 10 位
+db.save(uid, Minitotp.hash_recovery_codes(codes))           # 落库只存 SHA-256
+hit = Minitotp.verify_recovery_code(input, stored_hashes)   # 命中返回那条 hash，否则 nil
+```
+
+- 生成的明文码**只给用户看一次**，服务端只留哈希；丢了就重新生成一整组。
+- 命中后用返回的那条哈希把 `used_at` 标上，**只作废这一条**，不要整批清空。
+- 表结构与配套规则（一次性、限流、登录页入口）见 [integrate.md 第 5 节](integrate.md#5-恢复码绑定成功页必须给硬要求)。
+
+## 5. 落库怎么存（Ruby 差异部分）
 
 字段定义看 [integrate.md 第 3 节](integrate.md#3-用户表三个字段唯一口径)。
 
@@ -115,7 +132,7 @@ end
 - 用 `Time.now.to_i`（wall clock 秒），不要用 `Process.clock_gettime(CLOCK_MONOTONIC)`。
 - `totp_enabled` 在 ActiveRecord 里是 `true/false`，`.to_i` 后再比更稳。
 
-## 5. 常见错误
+## 6. 常见错误
 
 | 现象 | 原因 | 解决 |
 |---|---|---|
@@ -125,9 +142,9 @@ end
 | 密文被截断、老用户全挂 | 字段是 `VARCHAR(32)` | 用 `VARCHAR(128)` |
 | Ruby 3.x 正常、2.6 报语法错 | 用了 3.0+ 语法（如 endless method） | 本库按 2.6 语法写，保持兼容 |
 
-## 6. 版本与仓库
+## 7. 版本与仓库
 
-- 版本：**0.3.0**（gem 未发布；源码 `TOTP-SDK/sdk/ruby/`）
+- 版本：**0.4.0**（gem 未发布；源码 `TOTP-SDK/sdk/ruby/`）
 - 文件：`lib/minitotp.rb`（约 80 行）、`minitotp.gemspec`、`test/test_minitotp.rb`
 - 测试：读 `TOTP-SDK/sdk/test-vectors.json`（与 Python / Go / Node 同一份基准），42 项全过
 - 仓库：[GitHub](https://github.com/Andy8-jing/minitotp) ｜ 国内镜像 [Gitee](https://gitee.com/andy_jing/minitotp)

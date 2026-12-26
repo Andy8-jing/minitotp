@@ -98,6 +98,58 @@ public final class VectorsCheck {
                     (String) c.get("uri"));
         }
 
+        // ⑧ 恢复码（字符集 / 长度 / 规范化 / 哈希 / 命中判定，六语言必须逐字节一致）
+        Map<String, Object> R = map(vec.get("recovery"));
+        check("recovery 字符集", Totp.RECOVERY_ALPHABET, R.get("alphabet"));
+        check("recovery 码长", Totp.RECOVERY_CODE_LENGTH, (int) num(R.get("code_length")));
+        check("recovery 每组个数", Totp.RECOVERY_CODE_COUNT, (int) num(R.get("code_count")));
+        for (Object o : list(R.get("normalize"))) {
+            Map<String, Object> c = map(o);
+            String in = (String) c.get("input");
+            check("recovery normalize " + (in.length() > 14 ? in.substring(0, 14) : in),
+                    Totp.normalizeRecoveryCode(in), c.get("normalized"));
+        }
+        for (Object o : list(R.get("hash"))) {
+            Map<String, Object> c = map(o);
+            check("recovery hash " + c.get("code"), Totp.hashRecoveryCode((String) c.get("code")),
+                    c.get("sha256_hex"));
+        }
+        for (Object o : list(R.get("verify"))) {
+            Map<String, Object> c = map(o);
+            List<Object> hashes = list(c.get("hashes"));
+            List<String> hs = new ArrayList<String>();
+            for (Object x : hashes) {
+                hs.add((String) x);
+            }
+            Object idx = c.get("matched_index");
+            Object want = idx == null ? null : hs.get((int) num(idx));
+            String in = (String) c.get("input");
+            check("recovery verify " + (in.length() > 14 ? in.substring(0, 14) : in),
+                    Totp.verifyRecoveryCode(in, hs), want);
+        }
+        List<String> rCodes = Totp.generateRecoveryCodes();
+        int wantCount = (int) num(R.get("code_count"));
+        int wantLen = (int) num(R.get("code_length"));
+        String alphabet = (String) R.get("alphabet");
+        check("recovery 生成个数", rCodes.size(), wantCount);
+        boolean lenOk = true;
+        boolean charOk = true;
+        for (String c : rCodes) {
+            if (c.length() != wantLen) {
+                lenOk = false;
+            }
+            for (int i = 0; i < c.length(); i++) {
+                if (alphabet.indexOf(c.charAt(i)) < 0) {
+                    charOk = false;
+                }
+            }
+        }
+        check("recovery 生成码长", lenOk, true);
+        check("recovery 生成字符集", charOk, true);
+        check("recovery 生成不重复", new java.util.HashSet<String>(rCodes).size(), wantCount);
+        check("recovery 批量哈希后自校验",
+                Totp.verifyRecoveryCode(rCodes.get(3), Totp.hashRecoveryCodes(rCodes)) != null, true);
+
         System.out.println();
         if (failed == 0) {
             System.out.println("✅ " + total + " 项全部通过");

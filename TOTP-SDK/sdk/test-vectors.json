@@ -129,5 +129,77 @@
       "account": "张三 的账号",
       "uri": "otpauth://totp/My%20Site:%E5%BC%A0%E4%B8%89%20%E7%9A%84%E8%B4%A6%E5%8F%B7?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&issuer=My%20Site&period=30&digits=6&algorithm=SHA1"
     }
-  ]
+  ],
+  "recovery": {
+    "note": "恢复码：31 位字符集（去 0/O/1/I/L）、10 位长度、10 个一组；入库只存 normalize 后的 SHA-256 hex",
+    "alphabet": "23456789ABCDEFGHJKMNPQRSTUVWXYZ",
+    "code_length": 10,
+    "code_count": 10,
+    "normalize": [
+      {
+        "input": " K7QM 3XPD 9RTW ",
+        "normalized": "K7QM3XPD9RTW"
+      },
+      {
+        "input": "k7qm-3xpd-9rtw",
+        "normalized": "K7QM3XPD9RTW"
+      },
+      {
+        "input": "\tK7qm3xpd9rtw\n",
+        "normalized": "K7QM3XPD9RTW"
+      }
+    ],
+    "hash": [
+      {
+        "code": "K7QM3XPD9R",
+        "sha256_hex": "a56eb25b0d760e288fffe76e38977e83e6ebf511fe73352c6af1259ebf13456e"
+      },
+      {
+        "code": "B4NV7TZW2M",
+        "sha256_hex": "599eedeb06360cd70709f9695abba7f82a7d99b92286ec8c399d616bd99907d8"
+      },
+      {
+        "code": "R8HK5QJX3F",
+        "sha256_hex": "bcc12a938b8366423c021bbd413cdd8f3f0eba34eb0d90cb2cfd34a2e9d54cf9"
+      }
+    ],
+    "verify": [
+      {
+        "input": "k7qm-3xpd 9r",
+        "hashes": [
+          "a56eb25b0d760e288fffe76e38977e83e6ebf511fe73352c6af1259ebf13456e",
+          "599eedeb06360cd70709f9695abba7f82a7d99b92286ec8c399d616bd99907d8",
+          "bcc12a938b8366423c021bbd413cdd8f3f0eba34eb0d90cb2cfd34a2e9d54cf9"
+        ],
+        "matched_index": 0
+      },
+      {
+        "input": " b4nv 7tzw-2m ",
+        "hashes": [
+          "a56eb25b0d760e288fffe76e38977e83e6ebf511fe73352c6af1259ebf13456e",
+          "599eedeb06360cd70709f9695abba7f82a7d99b92286ec8c399d616bd99907d8",
+          "bcc12a938b8366423c021bbd413cdd8f3f0eba34eb0d90cb2cfd34a2e9d54cf9"
+        ],
+        "matched_index": 1
+      },
+      {
+        "input": "ZZZZZZZZZZ",
+        "hashes": [
+          "a56eb25b0d760e288fffe76e38977e83e6ebf511fe73352c6af1259ebf13456e",
+          "599eedeb06360cd70709f9695abba7f82a7d99b92286ec8c399d616bd99907d8",
+          "bcc12a938b8366423c021bbd413cdd8f3f0eba34eb0d90cb2cfd34a2e9d54cf9"
+        ],
+        "matched_index": null
+      },
+      {
+        "input": "",
+        "hashes": [
+          "a56eb25b0d760e288fffe76e38977e83e6ebf511fe73352c6af1259ebf13456e",
+          "599eedeb06360cd70709f9695abba7f82a7d99b92286ec8c399d616bd99907d8",
+          "bcc12a938b8366423c021bbd413cdd8f3f0eba34eb0d90cb2cfd34a2e9d54cf9"
+        ],
+        "matched_index": null
+      }
+    ]
+  }
 }
