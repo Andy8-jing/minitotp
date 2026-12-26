@@ -34,6 +34,34 @@ ok = verify_code("123456", secret)
 | `calc_totp(secret_b32, ts=None, period=30, digits=6)` | 计算验证码 |
 | `verify_code(input_code, secret_b32, window=1, period=30, digits=6, ts=None)` | 校验验证码 |
 
+## 恢复码（绑定成功页必须给）
+
+只有动态码没有恢复码：用户丢手机、或换机没导出密钥，密码对也进不去。绑定成功的那一刻就该同时给一组**一次性恢复码**——生成、哈希、校验都在这个包里，不用自己写。
+
+```python
+from minitotp import (generate_recovery_codes, hash_recovery_codes,
+                      normalize_recovery_code, verify_recovery_code)
+
+# ① 绑定成功页：生成 10 个码，明文只给用户看这一次
+codes = generate_recovery_codes()            # ['K7QM3XPD9R', 'B4NV7TZW2M', ...]
+hashes = hash_recovery_codes(codes)          # 入库只存这个（SHA-256 hex）
+
+# ② 用户换机登录时：输入一个码，命中就作废
+matched = verify_recovery_code(user_input, hashes)   # 返回命中的那条哈希，没命中返回 None
+if matched:
+    mark_used(matched)                       # 把这一行 used_at 打上时间戳
+```
+
+| 函数 | 作用 |
+|---|---|
+| `generate_recovery_codes(count=10, length=10)` | 生成恢复码，字符集 31 位（去 0/O/1/I/L），拒绝采样避免取模偏置 |
+| `hash_recovery_codes(codes)` | 批量转 SHA-256 hex |
+| `hash_recovery_code(code)` | 单个转 SHA-256 hex |
+| `normalize_recovery_code(code)` | 去空格/连字符、统一大写（用户手输容错） |
+| `verify_recovery_code(input_code, hashes)` | 常数时间比对，**返回命中的那条哈希**（恢复码一次性，调用方要知道作废哪行） |
+
+恢复码不进用户表，单独建表 `user_recovery_codes(user_id, code_hash CHAR(64), used_at)`。完整说明见 <https://github.com/Andy8-jing/minitotp/blob/main/TOTP-SDK/docs/integrate.md> 第 5 节。
+
 ## 安全约束
 
 1. 密钥来自 `os.urandom`（加密安全随机），不要用自造的随机数替代

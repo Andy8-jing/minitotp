@@ -1,7 +1,7 @@
 # minitotp · Python 接入说明
 
 > 标准 TOTP（RFC 6238），**纯标准库**，不依赖任何第三方包（二维码除外，可选）。
-> 当前版本 **0.2.1**（PyPI 已发布）｜Requires Python ≥ 3.7
+> 当前版本 **0.4.0**（PyPI 已发布，含恢复码）｜Requires Python ≥ 3.7
 > 字段口径、绑定三态、防重放 → 看 [integrate.md](integrate.md)，本文只讲 Python 怎么用。
 
 ## AI 快速集成（不想读文档，就复制下面整段）
@@ -136,7 +136,7 @@ def check_login(user, input_code):
 
 ## 7. 版本与仓库
 
-- 版本：**0.4.0**（PyPI 上仍是 0.2.1，恢复码 API 待发布）
+- 版本：**0.4.0**（PyPI 已发布：`pip install minitotp==0.4.0`，含恢复码 API）
 - 源码：`TOTP-SDK/sdk/python/`（核心 `core.py` 68 行，`base32.py` 自实现）
 - 自检：`cd TOTP-SDK/sdk && PYTHONPATH=python python3 check-vectors.py`（读 `sdk/test-vectors.json`）
 - 仓库：[GitHub](https://github.com/Andy8-jing/minitotp) ｜ 国内镜像 [Gitee](https://gitee.com/andy_jing/minitotp)

@@ -73,7 +73,7 @@ TOTP-SDK/
 
 | 语言 | 文档 | 状态 |
 |---|---|---|
-| Python | [docs/python.md](docs/python.md) | ✅ 0.2.1 |
+| Python | [docs/python.md](docs/python.md) | ✅ 0.4.0（PyPI 已发布） |
 | Node.js | [docs/nodejs.md](docs/nodejs.md) | ✅ 0.2.1（npm 未上线） |
 | Go | [docs/go.md](docs/go.md) | ✅ 0.2.1 |
 | Java | [docs/java.md](docs/java.md) | 🧪 0.3.0 已实现（未发 Maven Central） |
