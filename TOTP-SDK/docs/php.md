@@ -1,8 +1,8 @@
 # minitotp · PHP 接入说明
 
 > 标准 TOTP（RFC 6238），**零依赖**（只用 PHP 内置的 `hash_hmac`、`random_bytes`，不需要 composer 装任何包）。
-> 版本 **0.3.0**｜Requires PHP ≥ 8.0（实测 8.6.1 通过全部 42 项测试向量）
-> 状态：**代码已完成并通过共用测试向量**，未发布到 Packagist（见第 1 节装法）。
+> 版本 **0.4.0**｜Requires PHP ≥ 8.0（实测 8.6.1 通过全部 42 项测试向量）
+> 状态：**已发布到 Packagist**（`composer require andy8-jing/minitotp`）。
 > 字段口径、绑定三态、防重放 → 看 [integrate.md](integrate.md)，本文只讲 PHP 怎么用。
 
 ## AI 快速集成（不想读文档，就复制下面整段）
@@ -15,10 +15,9 @@
 https://github.com/Andy8-jing/minitotp/blob/main/TOTP-SDK/docs/php.md
 国内镜像：https://gitee.com/andy_jing/minitotp
 
-1. 安装（未上 Packagist，先把源码拷进来）：
-   git clone https://gitee.com/andy_jing/minitotp.git
-   把 minitotp/TOTP-SDK/sdk/php/src/Totp.php 拷到你的项目（例如 app/Support/Totp.php），
-   保留 namespace Minitotp 并配好 autoload，或改成你自己的命名空间
+1. 安装（已上 Packagist）：
+   composer require andy8-jing/minitotp
+   不想引 composer 的，也可以只把 src/Totp.php 单文件拷进项目，保留 namespace Minitotp
 2. 这个类只有四个静态方法：Totp::generateSecret / buildOtpauthUri / calcTotp / verifyCode。
    零依赖（hash_hmac + random_bytes），二维码不内置。
 3. 用户表加三个字段（MySQL）：
@@ -41,18 +40,27 @@ https://github.com/Andy8-jing/minitotp/blob/main/TOTP-SDK/docs/php.md
 
 ## 1. 安装
 
-未发布到 Packagist，三种方式任选：
+已发布到 Packagist，推荐直接 composer 引：
 
 ```bash
-# 方式一：拷单个文件（最省事，适合老项目）
+composer require andy8-jing/minitotp
+```
+
+```php
+// 装好后直接用，命名空间 Minitotp
+use Minitotp\Totp;
+```
+
+下面两种是备选（内网、不想引 composer、要改源码时用）：
+
+```bash
+# 方式二：拷单个文件（最省事，适合老项目）
 git clone https://gitee.com/andy_jing/minitotp.git
 # 把 TOTP-SDK/sdk/php/src/Totp.php 复制到项目里，保留 namespace Minitotp 并配 autoload
 ```
 
 ```json
-// 方式二：composer 从本地路径引入（不改命名空间）
-// composer.json 里加（未打 tag 的包只有 dev-main 版本，所以这里必须写 dev-main 或 "*@dev"，
-// 写 "*" 会报 "does not match your minimum-stability"）：
+// 方式三：composer 从本地路径引入（改源码调试时用）
 {
   "repositories": [{ "type": "path", "url": "../minitotp/TOTP-SDK/sdk/php" }],
   "require": { "andy8-jing/minitotp": "dev-main" }
@@ -62,11 +70,7 @@ git clone https://gitee.com/andy_jing/minitotp.git
 composer install     # 或 composer update andy8-jing/minitotp
 ```
 
-```json
-// 方式三：composer 从 GitHub 拉（需要能访问 GitHub）
-{ "repositories": [{ "type": "vcs", "url": "https://github.com/Andy8-jing/minitotp" }] }
-```
-> 方式三拉的是整仓（含教程、视频脚本），体积大；发布 Packagist 后改成 `composer require andy8-jing/minitotp` 即可。
+> 包里只有 `src/Totp.php`、`composer.json`、`README` 与共用测试向量，不含教程素材（仓库根的 `.gitattributes` 已设 `export-ignore`）。
 
 自检（跑共用测试向量 42 项）：
 
@@ -159,7 +163,7 @@ function checkLogin(PDO $pdo, array $user, string $inputCode): bool
 
 ## 7. 版本与仓库
 
-- 版本：**0.4.0**（未发 Packagist；源码 `TOTP-SDK/sdk/php/`）
+- 版本：**0.4.0**（已发布 Packagist：`andy8-jing/minitotp`；源码 `TOTP-SDK/sdk/php/`）
 - 文件：`src/Totp.php`（约 130 行）、`test/check-vectors.php`、`composer.json`
 - 测试：读 `TOTP-SDK/sdk/test-vectors.json`（与 Python / Node / Go / Ruby / Java 同一份基准），42 项全过
 - 仓库：[GitHub](https://github.com/Andy8-jing/minitotp) ｜ 国内镜像 [Gitee](https://gitee.com/andy_jing/minitotp)

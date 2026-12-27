@@ -1,7 +1,7 @@
 # minitotp · Java 接入说明
 
 > 标准 TOTP（RFC 6238），**零依赖**（只用 JDK 自带的 `javax.crypto.Mac`、`java.security.SecureRandom`）。
-> 版本 **0.3.0**｜Requires Java 8+（用 `javac --release 8` 编译验证，跑在 JDK 17 上通过全部 42 项测试向量）
+> 版本 **0.4.0**｜Requires Java 8+（用 `javac --release 8` 编译验证，跑在 JDK 17 上通过全部 42 项测试向量）
 > 状态：**代码已完成并通过共用测试向量**，未发布到 Maven Central（见第 1 节装法）。
 > 字段口径、绑定三态、防重放 → 看 [integrate.md](integrate.md)，本文只讲 Java 怎么用。
 
@@ -19,7 +19,7 @@ https://github.com/Andy8-jing/minitotp/blob/main/TOTP-SDK/docs/java.md
    git clone https://gitee.com/andy_jing/minitotp.git
    把 TOTP-SDK/sdk/java/src/main/java/io/github/andy8jing/minitotp/Totp.java 放进你的源码树；
    Maven 工程也可以在本机执行 cd TOTP-SDK/sdk/java && mvn -q install，再在 pom 里依赖
-   io.github.andy8jing:minitotp:0.3.0
+   io.github.andy8jing:minitotp:0.4.0
 2. 这个类只有四个静态方法：Totp.generateSecret / buildOtpauthUri / calcTotp / verifyCode。
    零依赖（javax.crypto），二维码不内置。
 3. 用户表加三个字段（MySQL）：
@@ -49,8 +49,8 @@ https://github.com/Andy8-jing/minitotp/blob/main/TOTP-SDK/docs/java.md
 git clone https://gitee.com/andy_jing/minitotp.git
 cd minitotp/TOTP-SDK/sdk/java
 javac --release 8 -d out $(find src/main -name '*.java')
-jar cf minitotp-0.3.0.jar -C out .
-# 然后把 minitotp-0.3.0.jar 加进你的 classpath
+jar cf minitotp-0.4.0.jar -C out .
+# 然后把 minitotp-0.4.0.jar 加进你的 classpath
 ```
 
 ```bash
@@ -61,7 +61,7 @@ cd TOTP-SDK/sdk/java && mvn -q install
 <dependency>
   <groupId>io.github.andy8jing</groupId>
   <artifactId>minitotp</artifactId>
-  <version>0.3.0</version>
+  <version>0.4.0</version>
 </dependency>
 ```
 
@@ -166,7 +166,7 @@ public boolean checkLogin(User user, String inputCode) {
 ## 7. 版本与仓库
 
 - 版本：**0.4.0**（未发 Maven Central；源码 `TOTP-SDK/sdk/java/`）
-- 坐标：`io.github.andy8jing:minitotp:0.3.0`（groupId 与包名 `io.github.andy8jing.minitotp` 对齐）
+- 坐标：`io.github.andy8jing:minitotp:0.4.0`（groupId 与包名 `io.github.andy8jing.minitotp` 对齐）
 - 文件：`src/main/java/io/github/andy8jing/minitotp/Totp.java`（约 250 行含注释）、`test/…/VectorsCheck.java`、`pom.xml`（无任何依赖）
 - 测试：读 `TOTP-SDK/sdk/test-vectors.json`（与 Python / Node / Go / Ruby / PHP 同一份基准），42 项全过
 - 仓库：[GitHub](https://github.com/Andy8-jing/minitotp) ｜ 国内镜像 [Gitee](https://gitee.com/andy_jing/minitotp)

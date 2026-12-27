@@ -1,8 +1,8 @@
 # minitotp · Ruby 接入说明
 
 > 标准 TOTP（RFC 6238），**只用 Ruby 标准库**（`openssl`、`securerandom`），零运行时依赖。
-> 版本 **0.3.0**｜Requires Ruby ≥ 2.6（实测 2.6.10 通过全部 42 项测试向量）
-> 状态：**代码已完成并通过共用测试向量**，gem 尚未发布到 RubyGems（见第 1 节装法）。
+> 版本 **0.4.0**｜Requires Ruby ≥ 2.6（实测 2.6.10 通过全部 42 项测试向量）
+> 状态：**已发布到 RubyGems**（`gem install minitotp`）。
 > 字段口径、绑定三态、防重放 → 看 [integrate.md](integrate.md)，本文只讲 Ruby 怎么用。
 
 ## AI 快速集成（不想读文档，就复制下面整段）
@@ -15,10 +15,9 @@
 https://github.com/Andy8-jing/minitotp/blob/main/TOTP-SDK/docs/ruby.md
 国内镜像：https://gitee.com/andy_jing/minitotp
 
-1. 安装（gem 还没上线，用本地 gem）：
-   git clone https://gitee.com/andy_jing/minitotp.git
-   cd minitotp/TOTP-SDK/sdk/ruby && gem build minitotp.gemspec && gem install ./minitotp-0.3.0.gem
-   Rails 里也可以在 Gemfile 写：gem "minitotp", path: "…/TOTP-SDK/sdk/ruby"
+1. 安装（已上 RubyGems）：
+   gem install minitotp
+   Rails 里在 Gemfile 写：gem "minitotp"
 2. 这个库只有四个模块方法：Minitotp.generate_secret / build_otpauth_uri /
    calc_totp / verify_code。只用标准库（openssl、securerandom），二维码不内置。
 3. 用户表加三个字段（MySQL）：
@@ -41,24 +40,35 @@ https://github.com/Andy8-jing/minitotp/blob/main/TOTP-SDK/docs/ruby.md
 
 ## 1. 安装
 
-gem 还没发布到 RubyGems，先按下面任一方式装：
+已发布到 RubyGems，正式装法：
 
 ```bash
-# 方式一：打成本地 gem 再装（最接近正式用法）
-git clone https://gitee.com/andy_jing/minitotp.git
-cd minitotp/TOTP-SDK/sdk/ruby
-gem build minitotp.gemspec
-gem install ./minitotp-0.3.0.gem
+gem install minitotp
 ```
 
 ```ruby
-# 方式二：Bundler 直接指到源码目录（Rails 常用）
+# Bundler / Rails：Gemfile 里加一行
+gem "minitotp"
+```
+
+下面两种是备选（改了源码要调试、或不想装 gem 时用）：
+
+```bash
+# 方式二：从源码打本地 gem
+git clone https://gitee.com/andy_jing/minitotp.git
+cd minitotp/TOTP-SDK/sdk/ruby
+gem build minitotp.gemspec
+gem install ./minitotp-0.4.0.gem
+```
+
+```ruby
+# 方式三：Bundler 直接指到源码目录
 # Gemfile
 gem "minitotp", path: "/path/to/minitotp/TOTP-SDK/sdk/ruby"
 ```
 
 ```bash
-# 方式三：不装，直接加 load path 跑（验证用）
+# 方式四：不装，直接加 load path 跑（验证用）
 ruby -Ilib your_script.rb
 ```
 
@@ -144,7 +154,7 @@ end
 
 ## 7. 版本与仓库
 
-- 版本：**0.4.0**（gem 未发布；源码 `TOTP-SDK/sdk/ruby/`）
+- 版本：**0.4.0**（已发布 RubyGems：`gem install minitotp`；源码 `TOTP-SDK/sdk/ruby/`）
 - 文件：`lib/minitotp.rb`（约 80 行）、`minitotp.gemspec`、`test/test_minitotp.rb`
 - 测试：读 `TOTP-SDK/sdk/test-vectors.json`（与 Python / Go / Node 同一份基准），42 项全过
 - 仓库：[GitHub](https://github.com/Andy8-jing/minitotp) ｜ 国内镜像 [Gitee](https://gitee.com/andy_jing/minitotp)

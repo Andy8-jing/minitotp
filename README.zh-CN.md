@@ -46,9 +46,12 @@
 ```
 TOTP-SDK/                  # 本仓库
 ├── sdk/
-│   ├── python/            # 纯标准库实现
+│   ├── python/            # 纯标准库实现（pip install minitotp）
 │   ├── go/                # Go 实现 + 测试
-│   └── nodejs/            # Node.js 实现 + 测试
+│   ├── nodejs/            # Node.js 实现 + 测试
+│   ├── java/              # Java 实现 + 测试
+│   ├── php/               # PHP 实现（composer require andy8-jing/minitotp）
+│   └── ruby/              # Ruby 实现（gem install minitotp）
 ├── demo-site/             # express 演示站点（绑定 + 校验闭环）
 ├── docs/
 │   └── integrate.md       # 第三方业务接入文档
@@ -58,9 +61,18 @@ TOTP-SDK/                  # 本仓库
 ## 特性
 
 ✅ **标准协议**：RFC4226(HOTP) / RFC6238(TOTP)、otpauth://，与所有标准验证器互通
-✅ **多端一致**：三语言 SDK 算法对齐，全部通过 RFC6238 官方向量
+✅ **多端一致**：六语言 SDK（Python / Go / Node.js / Java / PHP / Ruby）算法对齐，共用测试向量 + RFC6238 官方向量全过
 ✅ **加密安全**：密钥用操作系统 CSPRNG 生成，不存任何数据，存储交由业务方
-✅ **轻量无依赖**：Python/Go 核心零三方依赖
+✅ **轻量无依赖**：每个 SDK 只用自己的标准库
+
+## 安装
+
+| 语言 | 命令 |
+|---|---|
+| Python | `pip install minitotp` |
+| PHP | `composer require andy8-jing/minitotp` |
+| Ruby | `gem install minitotp` |
+| Go / Node.js / Java | 见 [TOTP-SDK/docs/integrate.md](TOTP-SDK/docs/integrate.md) |
 
 ## 快速开始（Node.js）
 

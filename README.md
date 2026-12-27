@@ -46,9 +46,12 @@ Scan the demo QR with the **WeChat Mini Program: Mina令牌** to bind & verify. 
 ```
 TOTP-SDK/                  # This repository
 ├── sdk/
-│   ├── python/            # Pure standard-library implementation
+│   ├── python/            # Pure standard-library implementation (pip install minitotp)
 │   ├── go/                # Go implementation + tests
-│   └── nodejs/            # Node.js implementation + tests
+│   ├── nodejs/            # Node.js implementation + tests
+│   ├── java/              # Java implementation + tests
+│   ├── php/               # PHP implementation (composer require andy8-jing/minitotp)
+│   └── ruby/              # Ruby implementation (gem install minitotp)
 ├── demo-site/             # Express demo site (bind + verify flow)
 ├── docs/
 │   └── integrate.md       # Third-party integration guide
@@ -58,9 +61,18 @@ TOTP-SDK/                  # This repository
 ## Features
 
 ✅ **Standard protocol**: RFC4226 (HOTP) / RFC6238 (TOTP), otpauth:// — interoperable with all standard authenticators
-✅ **Cross-language consistency**: all three SDK implementations are aligned and pass the RFC6238 official vectors
+✅ **Cross-language consistency**: all six SDK implementations (Python / Go / Node.js / Java / PHP / Ruby) are aligned and pass the shared test-vector suite plus the RFC6238 official vectors
 ✅ **Cryptographically secure**: secrets generated with OS CSPRNG; SDK stores nothing — storage is the business party's responsibility
-✅ **Lightweight & dependency-free**: Python/Go core has zero third-party dependencies
+✅ **Lightweight & dependency-free**: every SDK uses only its own standard library
+
+## Install
+
+| Language | Command |
+|---|---|
+| Python | `pip install minitotp` |
+| PHP | `composer require andy8-jing/minitotp` |
+| Ruby | `gem install minitotp` |
+| Go / Node.js / Java | see [TOTP-SDK/docs/integrate.md](TOTP-SDK/docs/integrate.md) |
 
 ## Quick start (Node.js)
 

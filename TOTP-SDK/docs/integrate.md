@@ -13,8 +13,8 @@
 | Go 1.18+ | `go get github.com/Andy8-jing/minitotp/TOTP-SDK/sdk/go@v0.2.1` | [go.md](go.md) | ✅ 已发布 0.2.1 ｜ 0.4.0 未打 tag |
 | Node.js | `npm install <本地目录或 tgz>` | [nodejs.md](nodejs.md) | ✅ 可用 0.4.0（npm 未上线） |
 | Java 8+ | 源码编译 / 本机 `mvn install`（未发 Maven Central） | [java.md](java.md) | 🧪 已实现 0.4.0，待发 |
-| PHP 8.0+ | 拷单文件 / composer path（未发 Packagist） | [php.md](php.md) | 🧪 已实现 0.4.0，待发 |
-| Ruby 2.6+ | 本地 gem（源码 `gem build`，未发 RubyGems） | [ruby.md](ruby.md) | 🧪 已实现 0.4.0，待发 |
+| PHP 8.0+ | `composer require andy8-jing/minitotp` | [php.md](php.md) | ✅ 已发布 0.4.0（Packagist） |
+| Ruby 2.6+ | `gem install minitotp` | [ruby.md](ruby.md) | ✅ 已发布 0.4.0（RubyGems） |
 
 不想读文档、想让 AI 直接改代码的，每一页开头那一段提示词复制走就行。
 
