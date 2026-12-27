@@ -75,7 +75,8 @@ TOTP-SDK/                  # This repository
 | Python | `pip install minitotp` |
 | PHP | `composer require andy8-jing/minitotp` |
 | Ruby | `gem install minitotp` |
-| Go / Node.js / Java | see [TOTP-SDK/docs/integrate.md](TOTP-SDK/docs/integrate.md) |
+| Java (Maven) | `io.github.andy8-jing:minitotp:0.4.0` |
+| Go / Node.js | see [TOTP-SDK/docs/integrate.md](TOTP-SDK/docs/integrate.md) |
 
 ## Quick start (Node.js)
 

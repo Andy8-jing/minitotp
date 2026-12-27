@@ -12,7 +12,7 @@
 | Python 3.7+ | `pip install minitotp` | [python.md](python.md) | ✅ 已发布 0.4.0（含恢复码） |
 | Go 1.18+ | `go get github.com/Andy8-jing/minitotp/TOTP-SDK/sdk/go@v0.2.1` | [go.md](go.md) | ✅ 已发布 0.2.1 ｜ 0.4.0 未打 tag |
 | Node.js | `npm install <本地目录或 tgz>` | [nodejs.md](nodejs.md) | ✅ 可用 0.4.0（npm 未上线） |
-| Java 8+ | 源码编译 / 本机 `mvn install`（未发 Maven Central） | [java.md](java.md) | 🧪 已实现 0.4.0，待发 |
+| Java 8+ | Maven 依赖 `io.github.andy8-jing:minitotp:0.4.0`（Maven Central 已发布） | [java.md](java.md) | ✅ 0.4.0 |
 | PHP 8.0+ | `composer require andy8-jing/minitotp` | [php.md](php.md) | ✅ 已发布 0.4.1（Packagist） |
 | Ruby 2.6+ | `gem install minitotp` | [ruby.md](ruby.md) | ✅ 已发布 0.4.0（RubyGems） |
 

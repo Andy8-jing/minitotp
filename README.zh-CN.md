@@ -75,7 +75,8 @@ TOTP-SDK/                  # 本仓库
 | Python | `pip install minitotp` |
 | PHP | `composer require andy8-jing/minitotp` |
 | Ruby | `gem install minitotp` |
-| Go / Node.js / Java | 见 [TOTP-SDK/docs/integrate.md](TOTP-SDK/docs/integrate.md) |
+| Java（Maven） | `io.github.andy8-jing:minitotp:0.4.0` |
+| Go / Node.js | 见 [TOTP-SDK/docs/integrate.md](TOTP-SDK/docs/integrate.md) |
 
 ## 快速开始（Node.js）
 

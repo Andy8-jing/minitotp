@@ -5,7 +5,9 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
-  <groupId>io.github.andy8jing</groupId>
+  <!-- groupId 必须与 Central Portal 里已验证的命名空间完全一致（GitHub 连接方式验证出来的是 io.github.andy8-jing，带连字符）。
+       Java 包名仍是 io.github.andy8jing.minitotp，两者可以不同。 -->
+  <groupId>io.github.andy8-jing</groupId>
   <artifactId>minitotp</artifactId>
   <version>0.4.0</version>
   <packaging>jar</packaging>
@@ -53,8 +55,9 @@
 
   <!-- 发布到 Maven Central（Sonatype Central Portal）。
        日常构建跑 `mvn package` 不受影响；只有显式 -Prelease 才启用签名与上传。
-       前置：① central.sonatype.com 上验证命名空间 io.github.andy8jing
-             ② 本机有 GPG 私钥，且 ~/.m2/settings.xml 里 server id=central 配 Portal 的 user token
+       前置：① central.sonatype.com 上验证命名空间 io.github.andy8-jing
+             ② 本机有 GPG 私钥（指纹 7CB15893BBE752CEF85BD0799E03485643637BEB，公钥已传 keyserver），
+                且 ~/.m2/settings.xml 里 server id=central 配 Portal 的 user token
        命令：mvn -Prelease deploy -->
   <profiles>
     <profile>
@@ -106,7 +109,8 @@
           <plugin>
             <groupId>org.sonatype.central</groupId>
             <artifactId>central-publishing-maven-plugin</artifactId>
-            <version>0.7.0</version>
+            <!-- 0.7.0 会把 maven-metadata-local.xml 打进 bundle，被 Central 判为 “content that does NOT have a .pom file” 而失败；0.12.0 已处理 -->
+            <version>0.12.0</version>
             <extensions>true</extensions>
             <configuration>
               <publishingServerId>central</publishingServerId>

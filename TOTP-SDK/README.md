@@ -76,7 +76,7 @@ TOTP-SDK/
 | Python | [docs/python.md](docs/python.md) | ✅ 0.4.0（PyPI 已发布） |
 | Node.js | [docs/nodejs.md](docs/nodejs.md) | ✅ 0.2.1（npm 未上线） |
 | Go | [docs/go.md](docs/go.md) | ✅ 0.2.1 |
-| Java | [docs/java.md](docs/java.md) | 🧪 0.4.0 已实现（未发 Maven Central） |
+| Java | [docs/java.md](docs/java.md) | ✅ 0.4.0（Maven Central 已发布：`io.github.andy8-jing:minitotp`） |
 | PHP | [docs/php.md](docs/php.md) | ✅ 0.4.1（Packagist 已发布） |
 | Ruby | [docs/ruby.md](docs/ruby.md) | ✅ 0.4.0（RubyGems 已发布） |
 
@@ -239,7 +239,7 @@ cd sdk/nodejs && npm pack
 cd sdk/python && python3.13 -m build && python3.13 -m twine upload dist/*
 ```
 
-各语言分发状态：Go 走 Git tag（`TOTP-SDK/sdk/go/v0.2.1`）；Python 已发布到 PyPI（0.2.1）；Node 目前用 tgz / 本地目录安装，npm 包待上线。
+各语言分发状态：Go 走 Git tag（`TOTP-SDK/sdk/go/v0.2.1`）；Python 已发布到 PyPI（0.4.0）；PHP 已发布到 Packagist（0.4.1）；Ruby 已发布到 RubyGems（0.4.0）；Java 已发布到 Maven Central（`io.github.andy8-jing:minitotp:0.4.0`）；Node 目前用 tgz / 本地目录安装，npm 包待上线。
 
 ## 协议
 

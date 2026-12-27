@@ -2,7 +2,7 @@
 
 > 标准 TOTP（RFC 6238），**零依赖**（只用 JDK 自带的 `javax.crypto.Mac`、`java.security.SecureRandom`）。
 > 版本 **0.4.0**｜Requires Java 8+（用 `javac --release 8` 编译验证，跑在 JDK 17 上通过全部 60 项测试向量）
-> 状态：**代码已完成并通过共用测试向量**，未发布到 Maven Central（见第 1 节装法）。
+> 状态：**已发布到 Maven Central**（`io.github.andy8-jing:minitotp:0.4.0`，源码包/javadoc/签名齐全）。
 > 字段口径、绑定三态、防重放 → 看 [integrate.md](integrate.md)，本文只讲 Java 怎么用。
 
 ## AI 快速集成（不想读文档，就复制下面整段）
@@ -15,11 +15,13 @@
 https://github.com/Andy8-jing/minitotp/blob/main/TOTP-SDK/docs/java.md
 国内镜像：https://gitee.com/andy_jing/minitotp
 
-1. 安装（未上 Maven Central，先把源码加进工程）：
-   git clone https://gitee.com/andy_jing/minitotp.git
-   把 TOTP-SDK/sdk/java/src/main/java/io/github/andy8jing/minitotp/Totp.java 放进你的源码树；
-   Maven 工程也可以在本机执行 cd TOTP-SDK/sdk/java && mvn -q install，再在 pom 里依赖
-   io.github.andy8jing:minitotp:0.4.0
+1. 安装（已发布 Maven Central，直接加依赖，不用改源码）：
+   <dependency>
+     <groupId>io.github.andy8-jing</groupId>
+     <artifactId>minitotp</artifactId>
+     <version>0.4.0</version>
+   </dependency>
+   Gradle：implementation 'io.github.andy8-jing:minitotp:0.4.0'
 2. 这个类只有四个静态方法：Totp.generateSecret / buildOtpauthUri / calcTotp / verifyCode。
    零依赖（javax.crypto），二维码不内置。
 3. 用户表加三个字段（MySQL）：
@@ -42,10 +44,23 @@ https://github.com/Andy8-jing/minitotp/blob/main/TOTP-SDK/docs/java.md
 
 ## 1. 安装
 
-未发布到 Maven Central。三种方式任选：
+已在 Maven Central 上（`io.github.andy8-jing:minitotp:0.4.0`，2026-12 发布，含 `-sources.jar` / `-javadoc.jar` / `.asc` 签名）。三种方式任选：
+
+```xml
+<!-- 方式一：直接依赖（推荐） -->
+<dependency>
+  <groupId>io.github.andy8-jing</groupId>
+  <artifactId>minitotp</artifactId>
+  <version>0.4.0</version>
+</dependency>
+```
+```groovy
+// Gradle
+implementation 'io.github.andy8-jing:minitotp:0.4.0'
+```
 
 ```bash
-# 方式一：直接编译源码（不装任何构建工具，只要 JDK）
+# 方式二：直接编译源码（不装任何构建工具，只要 JDK）
 git clone https://gitee.com/andy_jing/minitotp.git
 cd minitotp/TOTP-SDK/sdk/java
 javac --release 8 -d out $(find src/main -name '*.java')
@@ -54,21 +69,12 @@ jar cf minitotp-0.4.0.jar -C out .
 ```
 
 ```bash
-# 方式二：装进本机 Maven 仓库，再在 pom 里正常依赖（Maven 工程推荐）
-cd TOTP-SDK/sdk/java && mvn -q install
-```
-```xml
-<dependency>
-  <groupId>io.github.andy8jing</groupId>
-  <artifactId>minitotp</artifactId>
-  <version>0.4.0</version>
-</dependency>
-```
-
-```bash
 # 方式三：把 Totp.java 一个文件拷进你的工程源码树（最省事，注意包名）
 # src/main/java/io/github/andy8jing/minitotp/Totp.java
 ```
+
+> 注意坐标里 groupId 是 `io.github.andy8-jing`（连字符，与 Central 命名空间一致），
+> Java 包名仍是 `io.github.andy8jing.minitotp`（无连字符）。
 
 自检（跑共用测试向量 60 项，不需要 Maven / JUnit）：
 
@@ -165,8 +171,8 @@ public boolean checkLogin(User user, String inputCode) {
 
 ## 7. 版本与仓库
 
-- 版本：**0.4.0**（未发 Maven Central；源码 `TOTP-SDK/sdk/java/`）
-- 坐标：`io.github.andy8jing:minitotp:0.4.0`（groupId 与包名 `io.github.andy8jing.minitotp` 对齐）
+- 版本：**0.4.0**（已发 Maven Central；源码 `TOTP-SDK/sdk/java/`）
+- 坐标：`io.github.andy8-jing:minitotp:0.4.0`（groupId 与 Central 命名空间一致；Java 包名仍为 `io.github.andy8jing.minitotp`）
 - 文件：`src/main/java/io/github/andy8jing/minitotp/Totp.java`（约 250 行含注释）、`test/…/VectorsCheck.java`、`pom.xml`（无任何依赖）
 - 测试：读 `TOTP-SDK/sdk/test-vectors.json`（与 Python / Node / Go / Ruby / PHP 同一份基准），60 项全过
 - 仓库：[GitHub](https://github.com/Andy8-jing/minitotp) ｜ 国内镜像 [Gitee](https://gitee.com/andy_jing/minitotp)
