@@ -13,7 +13,7 @@
 | Go 1.18+ | `go get github.com/Andy8-jing/minitotp/TOTP-SDK/sdk/go@v0.2.1` | [go.md](go.md) | ✅ 已发布 0.2.1 ｜ 0.4.0 未打 tag |
 | Node.js | `npm install <本地目录或 tgz>` | [nodejs.md](nodejs.md) | ✅ 可用 0.4.0（npm 未上线） |
 | Java 8+ | 源码编译 / 本机 `mvn install`（未发 Maven Central） | [java.md](java.md) | 🧪 已实现 0.4.0，待发 |
-| PHP 8.0+ | `composer require andy8-jing/minitotp` | [php.md](php.md) | ✅ 已发布 0.4.0（Packagist） |
+| PHP 8.0+ | `composer require andy8-jing/minitotp` | [php.md](php.md) | ✅ 已发布 0.4.1（Packagist） |
 | Ruby 2.6+ | `gem install minitotp` | [ruby.md](ruby.md) | ✅ 已发布 0.4.0（RubyGems） |
 
 不想读文档、想让 AI 直接改代码的，每一页开头那一段提示词复制走就行。
@@ -190,7 +190,7 @@ db.mark_used(uid, hit)                   # 只作废这一条
 - **本节之前的内容（三字段、三态、防重放、安全建议）只在这页写一次。**
 - 各语言页只写：安装、最小示例、基础五个函数、恢复码用法、本语言差异、本语言坑。
 - 改字段口径时改这一页 + 所有语言页里的 SQL 片段，别只改一处。
-- **算法口径的基准是 `sdk/test-vectors.json`（唯一标准），不写在文档里**：任何语言的实现都必须跑同一份向量（42 项：RFC6238 六组、base32 编解码、密钥长度、校验窗口、`uri_cases` 逐字节一致）—— **六语言**（Python / Node / Go / Ruby / Java / PHP）。改算法或加语言时先改向量，再让各语言 adapter 全绿。
+- **算法口径的基准是 `sdk/test-vectors.json`（唯一标准），不写在文档里**：任何语言的实现都必须跑同一份向量（60 项：RFC6238 六组、base32 编解码、密钥长度、`uri_cases` 逐字节一致、恢复码 alphabet/长度/哈希/命中/未命中/大小写容错）—— **六语言**（Python / Node / Go / Ruby / Java / PHP）。改算法或加语言时先改向量，再让各语言 adapter 全绿。
   - Python：`cd sdk && PYTHONPATH=python python3 check-vectors.py`
   - Node：`cd sdk/nodejs && node check-vectors.js`
   - Go：`cd sdk/go && go test ./...`

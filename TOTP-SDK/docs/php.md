@@ -1,7 +1,7 @@
 # minitotp · PHP 接入说明
 
 > 标准 TOTP（RFC 6238），**零依赖**（只用 PHP 内置的 `hash_hmac`、`random_bytes`，不需要 composer 装任何包）。
-> 版本 **0.4.0**｜Requires PHP ≥ 8.0（实测 8.6.1 通过全部 42 项测试向量）
+> 版本 **0.4.1**｜Requires PHP ≥ 8.0（实测 8.6.1 通过全部 60 项测试向量）
 > 状态：**已发布到 Packagist**（`composer require andy8-jing/minitotp`）。
 > 字段口径、绑定三态、防重放 → 看 [integrate.md](integrate.md)，本文只讲 PHP 怎么用。
 
@@ -72,7 +72,7 @@ composer install     # 或 composer update andy8-jing/minitotp
 
 > 包里只有 `src/Totp.php`、`composer.json`、`README` 与共用测试向量，不含教程素材（仓库根的 `.gitattributes` 已设 `export-ignore`）。
 
-自检（跑共用测试向量 42 项）：
+自检（跑共用测试向量 60 项）：
 
 ```bash
 cd TOTP-SDK/sdk/php && php test/check-vectors.php
@@ -163,8 +163,8 @@ function checkLogin(PDO $pdo, array $user, string $inputCode): bool
 
 ## 7. 版本与仓库
 
-- 版本：**0.4.0**（已发布 Packagist：`andy8-jing/minitotp`；源码 `TOTP-SDK/sdk/php/`）
+- 版本：**0.4.1**（已发布 Packagist：`andy8-jing/minitotp`；源码 `TOTP-SDK/sdk/php/`）
 - 文件：`src/Totp.php`（约 130 行）、`test/check-vectors.php`、`composer.json`
-- 测试：读 `TOTP-SDK/sdk/test-vectors.json`（与 Python / Node / Go / Ruby / Java 同一份基准），42 项全过
+- 测试：读 `TOTP-SDK/sdk/test-vectors.json`（与 Python / Node / Go / Ruby / Java 同一份基准），60 项全过
 - 仓库：[GitHub](https://github.com/Andy8-jing/minitotp) ｜ 国内镜像 [Gitee](https://gitee.com/andy_jing/minitotp)
 - 问题反馈：[Issues](https://github.com/Andy8-jing/minitotp/issues)

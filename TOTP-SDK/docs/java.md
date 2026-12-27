@@ -1,7 +1,7 @@
 # minitotp · Java 接入说明
 
 > 标准 TOTP（RFC 6238），**零依赖**（只用 JDK 自带的 `javax.crypto.Mac`、`java.security.SecureRandom`）。
-> 版本 **0.4.0**｜Requires Java 8+（用 `javac --release 8` 编译验证，跑在 JDK 17 上通过全部 42 项测试向量）
+> 版本 **0.4.0**｜Requires Java 8+（用 `javac --release 8` 编译验证，跑在 JDK 17 上通过全部 60 项测试向量）
 > 状态：**代码已完成并通过共用测试向量**，未发布到 Maven Central（见第 1 节装法）。
 > 字段口径、绑定三态、防重放 → 看 [integrate.md](integrate.md)，本文只讲 Java 怎么用。
 
@@ -70,7 +70,7 @@ cd TOTP-SDK/sdk/java && mvn -q install
 # src/main/java/io/github/andy8jing/minitotp/Totp.java
 ```
 
-自检（跑共用测试向量 42 项，不需要 Maven / JUnit）：
+自检（跑共用测试向量 60 项，不需要 Maven / JUnit）：
 
 ```bash
 cd TOTP-SDK/sdk/java
@@ -168,6 +168,6 @@ public boolean checkLogin(User user, String inputCode) {
 - 版本：**0.4.0**（未发 Maven Central；源码 `TOTP-SDK/sdk/java/`）
 - 坐标：`io.github.andy8jing:minitotp:0.4.0`（groupId 与包名 `io.github.andy8jing.minitotp` 对齐）
 - 文件：`src/main/java/io/github/andy8jing/minitotp/Totp.java`（约 250 行含注释）、`test/…/VectorsCheck.java`、`pom.xml`（无任何依赖）
-- 测试：读 `TOTP-SDK/sdk/test-vectors.json`（与 Python / Node / Go / Ruby / PHP 同一份基准），42 项全过
+- 测试：读 `TOTP-SDK/sdk/test-vectors.json`（与 Python / Node / Go / Ruby / PHP 同一份基准），60 项全过
 - 仓库：[GitHub](https://github.com/Andy8-jing/minitotp) ｜ 国内镜像 [Gitee](https://gitee.com/andy_jing/minitotp)
 - 问题反馈：[Issues](https://github.com/Andy8-jing/minitotp/issues)

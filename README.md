@@ -2,7 +2,7 @@
 
 # minitotp
 
-**Standard TOTP (RFC6238) 2FA SDK · Python / Go / Node.js · Replace SMS verification codes**
+**Standard TOTP (RFC6238) 2FA SDK · Python / Go / Node.js / Java / PHP / Ruby · Replace SMS verification codes**
 
 English · [简体中文](./README.zh-CN.md)
 
@@ -11,6 +11,9 @@ English · [简体中文](./README.zh-CN.md)
 [![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)](./TOTP-SDK/sdk/python)
 [![Go](https://img.shields.io/badge/Go-1.18+-00ADD8?logo=go&logoColor=white)](./TOTP-SDK/sdk/go)
 [![Node.js](https://img.shields.io/badge/Node.js-16+-339933?logo=node.js&logoColor=white)](./TOTP-SDK/sdk/nodejs)
+[![Java](https://img.shields.io/badge/Java-8+-ED8B00?logo=openjdk&logoColor=white)](./TOTP-SDK/sdk/java)
+[![PHP](https://img.shields.io/badge/PHP-8.0+-777BB4?logo=php&logoColor=white)](./TOTP-SDK/sdk/php)
+[![Ruby](https://img.shields.io/badge/Ruby-2.6+-CC342D?logo=ruby&logoColor=white)](./TOTP-SDK/sdk/ruby)
 
 </div>
 

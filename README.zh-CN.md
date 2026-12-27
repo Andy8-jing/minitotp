@@ -2,7 +2,7 @@
 
 # minitotp
 
-**标准 TOTP（RFC6238）二次验证 SDK · Python / Go / Node.js · 替代短信验证码**
+**标准 TOTP（RFC6238）二次验证 SDK · Python / Go / Node.js / Java / PHP / Ruby · 替代短信验证码**
 
 [English](./README.md) · 简体中文
 
@@ -11,6 +11,9 @@
 [![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)](./TOTP-SDK/sdk/python)
 [![Go](https://img.shields.io/badge/Go-1.18+-00ADD8?logo=go&logoColor=white)](./TOTP-SDK/sdk/go)
 [![Node.js](https://img.shields.io/badge/Node.js-16+-339933?logo=node.js&logoColor=white)](./TOTP-SDK/sdk/nodejs)
+[![Java](https://img.shields.io/badge/Java-8+-ED8B00?logo=openjdk&logoColor=white)](./TOTP-SDK/sdk/java)
+[![PHP](https://img.shields.io/badge/PHP-8.0+-777BB4?logo=php&logoColor=white)](./TOTP-SDK/sdk/php)
+[![Ruby](https://img.shields.io/badge/Ruby-2.6+-CC342D?logo=ruby&logoColor=white)](./TOTP-SDK/sdk/ruby)
 
 </div>
 
